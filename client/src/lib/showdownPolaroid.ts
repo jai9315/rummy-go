@@ -203,7 +203,7 @@ function computeCellLayout(
   wellH: number,
   gap: number
 ): CellRect[] {
-  const count = Math.max(1, Math.min(6, playerCount));
+  const count = Math.max(1, Math.min(10, playerCount));
 
   if (count === 1) {
     return [{ x: wellX, y: wellY, w: wellW, h: wellH }];
@@ -259,17 +259,35 @@ function computeCellLayout(
     ];
   }
 
-  // 6 players: 3x2 grid
-  const colW = (wellW - gap * 2) / 3;
+  if (count <= 6) {
+    // 6 or fewer players: balanced 3-column grid (rows as needed)
+    const cols = 3;
+    const rows = Math.ceil(count / cols);
+    const colW = (wellW - gap * (cols - 1)) / cols;
+    const rowH = (wellH - gap * (rows - 1)) / rows;
+    const cells: CellRect[] = [];
+    for (let i = 0; i < count; i++) {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      cells.push({ x: wellX + col * (colW + gap), y: wellY + row * (rowH + gap), w: colW, h: rowH });
+    }
+    return cells;
+  }
+
+  // 7-10 players: 5-column x 2-row grid (matches the on-felt top/flank layout)
+  const colW = (wellW - gap * 4) / 5;
   const rowH = (wellH - gap) / 2;
-  return [
-    { x: wellX, y: wellY, w: colW, h: rowH },
-    { x: wellX + colW + gap, y: wellY, w: colW, h: rowH },
-    { x: wellX + (colW + gap) * 2, y: wellY, w: colW, h: rowH },
-    { x: wellX, y: wellY + rowH + gap, w: colW, h: rowH },
-    { x: wellX + colW + gap, y: wellY + rowH + gap, w: colW, h: rowH },
-    { x: wellX + (colW + gap) * 2, y: wellY + rowH + gap, w: colW, h: rowH },
-  ];
+  const cells: CellRect[] = [];
+  for (let i = 0; i < count; i++) {
+    const col = i % 5;
+    const row = Math.floor(i / 5);
+    const inRow = Math.min(5, count - row * 5);
+    // Center a partial second row
+    const rowWidth = inRow * colW + (inRow - 1) * gap;
+    const rowStartX = wellX + (wellW - rowWidth) / 2;
+    cells.push({ x: rowStartX + col * (colW + gap), y: wellY + row * (rowH + gap), w: colW, h: rowH });
+  }
+  return cells;
 }
 
 function drawAvatarFallback(
@@ -477,7 +495,7 @@ export function captureShowdownPolaroid({
     const videoMap = videoElementsByPlayerId ?? collectDomVideoElements();
 
     // Order players so Round Winner / Champion appears first, followed by remaining players
-    const players = [...gameState.players].slice(0, 6).sort((a, b) => {
+    const players = [...gameState.players].slice(0, 10).sort((a, b) => {
       if (a.id === gameState.winnerId) return -1;
       if (b.id === gameState.winnerId) return 1;
       return a.seatNumber - b.seatNumber;
@@ -521,8 +539,8 @@ export function captureShowdownPolaroid({
       gap
     );
 
-    const pillFontSize = players.length >= 5 ? 16 : 20;
-    const nameFontSize = players.length >= 5 ? 21 : 25;
+    const pillFontSize = players.length >= 7 ? 12 : players.length >= 5 ? 16 : 20;
+    const nameFontSize = players.length >= 7 ? 15 : players.length >= 5 ? 21 : 25;
 
     players.forEach((player, idx) => {
       const rect = cells[idx];

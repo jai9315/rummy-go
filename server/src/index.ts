@@ -16,6 +16,7 @@ import {
 import {
   apiRateLimiter,
   authRateLimiter,
+  livekitRateLimiter,
   createSecurityHeaders,
   globalErrorHandler,
 } from "./middleware/security";
@@ -89,12 +90,16 @@ app.use("/api/auth/login", authRateLimiter);
 app.use("/api/auth/signup", authRateLimiter);
 app.use("/api/auth/register", authRateLimiter);
 app.use("/api/auth/guest", authRateLimiter);
-app.use("/api", apiRateLimiter);
+// LiveKit token endpoint has its own dedicated limiter (see below); keep it out of the general API limiter
+app.use("/api", (req, res, next) => {
+  if (req.path.startsWith("/livekit")) return next();
+  return apiRateLimiter(req, res, next);
+});
 
 // REST Routes
 app.use("/api/auth", authRouter);
 app.use("/api/rooms", createRoomsRouter(roomManager));
-app.use("/api/livekit", createLiveKitRouter(roomManager));
+app.use("/api/livekit", livekitRateLimiter, createLiveKitRouter(roomManager));
 app.use("/api/friends", createFriendsRouter(roomManager));
 app.use("/api/stats", statsRouter);
 app.use("/api/leaderboard", leaderboardRouter);

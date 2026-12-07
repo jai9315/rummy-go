@@ -20,11 +20,13 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import {
+  DECK_CARD_COUNTS,
   GAME_MODE_OPTIONS,
   formatDeckCountLabel,
   formatModeLabel,
   formatTableModeSubtitle,
   getDeckCountForPlayerCount,
+  getMinDeckCount,
 } from "@/lib/gameModes";
 import { useAuthStore } from "@/store/useAuthStore";
 import { GameMode } from "@/types";
@@ -35,8 +37,8 @@ export default function CreateRoomPage() {
 
   const [roomName, setRoomName] = useState("");
   const [maxPlayers, setMaxPlayers] = useState(6);
-  // null = auto (Smart default by seats). Hosts can pin 1/2/3 decks; 13-card modes with 4+ seats require >= 2.
-  const [deckChoice, setDeckChoice] = useState<1 | 2 | 3 | null>(null);
+  // null = auto (Smart default by seats). Hosts can pin 1-5 decks; unsafe counts are disabled.
+  const [deckChoice, setDeckChoice] = useState<1 | 2 | 3 | 4 | 5 | null>(null);
   const [gameMode, setGameMode] = useState<GameMode>("POOL_RUMMY");
   const [targetPoints, setTargetPoints] = useState<101 | 201>(101);
   const [turnTimeLimitSeconds, setTurnTimeLimitSeconds] = useState(30);
@@ -50,11 +52,11 @@ export default function CreateRoomPage() {
     initAuth();
   }, [initAuth]);
 
-  const minDecks = gameMode !== "LEAST_COUNT" && maxPlayers >= 4 ? 2 : 1;
+  const minDecks = getMinDeckCount(gameMode, maxPlayers);
   const deckCount = Math.max(
     deckChoice ?? getDeckCountForPlayerCount(maxPlayers),
     minDecks
-  ) as 1 | 2 | 3;
+  ) as 1 | 2 | 3 | 4 | 5;
   const deckChoiceLocked = minDecks > 1;
   const firstDropPts = targetPoints >= 201 ? 24 : 20;
   const middleDropPts = targetPoints >= 201 ? 48 : 40;
@@ -173,12 +175,12 @@ export default function CreateRoomPage() {
                     <span>Max Players</span>
                   </label>
                   <span className="text-[11px] font-semibold text-sage-bright bg-sage/10 border border-sage/30 px-2 py-0.5 rounded-full">
-                    {formatDeckCountLabel(deckCount)} ({deckCount * 53}{" "}
+                    {formatDeckCountLabel(deckCount)} ({DECK_CARD_COUNTS[deckCount]}{" "}
                     Cards)
                   </span>
                 </div>
                 <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
-                  {[2, 3, 4, 5, 6].map((num) => (
+                  {[2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
                     <button
                       key={num}
                       type="button"
@@ -206,15 +208,15 @@ export default function CreateRoomPage() {
                   </label>
                   <span className="text-[11px] font-semibold text-ink-muted">
                     {deckChoice === null ? "Auto for seats" : "Host pick"}
-                    {deckChoiceLocked && " • min 2 for 4+ seats (13-card)"}
+                    {deckChoiceLocked && ` • min ${minDecks} for ${maxPlayers} seats (${gameMode === "LEAST_COUNT" ? "7" : "13"}-card)`}
                   </span>
                 </div>
                 <div
                   role="group"
                   aria-labelledby="create-deck-count-label"
-                  className="grid grid-cols-3 gap-2 sm:gap-2.5"
+                  className="grid grid-cols-5 gap-1.5 sm:gap-2"
                 >
-                  {([1, 2, 3] as const).map((num) => {
+                  {([1, 2, 3, 4, 5] as const).map((num) => {
                     const disabled = num < minDecks;
                     const active = deckCount === num;
                     return (
@@ -224,7 +226,7 @@ export default function CreateRoomPage() {
                         disabled={disabled}
                         title={
                           disabled
-                            ? "13-card modes with 4+ seats require at least 2 decks"
+                            ? `Unsafe for ${maxPlayers} seats in this mode — at least ${minDecks} deck${minDecks > 1 ? "s" : ""} required`
                             : `${num} standard 53-card deck${num > 1 ? "s" : ""}`
                         }
                         onClick={() => setDeckChoice(num)}
@@ -236,15 +238,15 @@ export default function CreateRoomPage() {
                             : "bg-canvas text-ink-muted border-line hover:text-ink hover:border-line-strong"
                         }`}
                       >
-                        <span className="text-xs sm:text-sm font-black leading-none">
+                        <span className="text-[11px] sm:text-xs font-black leading-none">
                           {num} Deck{num > 1 ? "s" : ""}
                         </span>
                         <span
-                          className={`text-[10px] font-semibold leading-none ${
+                          className={`text-[9px] sm:text-[10px] font-semibold leading-none ${
                             active ? "text-canvas/85" : "text-ink-muted"
                           }`}
                         >
-                          {num * 53} cards
+                          {DECK_CARD_COUNTS[num]} cards
                         </span>
                       </button>
                     );

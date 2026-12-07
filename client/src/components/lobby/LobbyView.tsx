@@ -14,6 +14,7 @@ import {
   Play,
   Plus,
   QrCode,
+  RefreshCw,
   Search,
   Share2,
   UserCheck,
@@ -69,7 +70,15 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
   const isLobbySynced = useGameStore((s) => s.isLobbySynced);
   const socketError = useGameStore((s) => s.error);
   const { isConnected: isVideoConnected, getPlayerMedia } = useLiveKitMedia();
-  const { isCameraOff, isMicMuted, toggleCamera, toggleMic } = useVideoStore();
+  const {
+    isCameraOff,
+    isMicMuted,
+    toggleCamera,
+    toggleMic,
+    videoStatusLabel,
+    connectionError,
+    requestRetry,
+  } = useVideoStore();
   const isCameraOn = !isCameraOff;
   const isMicOn = !isMicMuted;
 
@@ -140,7 +149,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
   }, [pendingRequests]);
 
   const onlineFriendsCount = friends.filter((f) => f.isOnline).length;
-  const roomIsFull = lobbyPlayers.length >= (roomData?.maxPlayers || 6);
+  const roomIsFull = lobbyPlayers.length >= (roomData?.maxPlayers || 10);
 
   const handleSendInvite = (friendId: string) => {
     onInviteFriend(friendId, roomCode);
@@ -297,15 +306,28 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               <span className="bg-sage/20 text-sage-bright text-[10px] font-bold px-2 py-0.5 rounded-full border border-sage/35">
                 Pool {poolTarget} Points
               </span>
-              <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                  isVideoConnected
-                    ? "bg-sage/15 text-sage-bright border-sage/40"
-                    : "bg-surface-2 text-ink-muted border-line-strong"
-                }`}
-              >
-                {isVideoConnected ? "● Live Video Ready" : "Connecting Video..."}
-              </span>
+              {isVideoConnected ? (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-sage/15 text-sage-bright border-sage/40">
+                  ● Live Video Ready
+                </span>
+              ) : (
+                <span
+                  className="inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full border bg-surface-2 text-ink-muted border-line-strong"
+                  title={connectionError ?? videoStatusLabel}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-steel animate-pulse" />
+                  <span>{videoStatusLabel || "Connecting Video..."}</span>
+                  <button
+                    type="button"
+                    onClick={requestRetry}
+                    className="inline-flex items-center gap-1 ml-0.5 pl-1.5 border-l border-line-strong text-brass-bright hover:text-ink transition"
+                    title={connectionError ? `${connectionError} — click to retry` : "Retry Video"}
+                  >
+                    <RefreshCw className="w-3 h-3" />
+                    <span>Retry Video</span>
+                  </button>
+                </span>
+              )}
               {roomData?.hasPassword && (
                 <span className="bg-brass/20 text-brass-bright text-[10px] font-bold px-2 py-0.5 rounded-full border border-brass-deep/30 flex items-center gap-1">
                   <Lock className="w-3 h-3" />
@@ -319,9 +341,9 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             <p className="text-xs text-ink-muted mt-0.5">
               Dekko • {activeModeSubtitle} (Eliminated at {poolTarget}+ pts) •{" "}
               {roomData?.turnTimeLimitSeconds ?? 30}s Turn •{" "}
-              {(roomData?.maxPlayers || 6) <= 2
+              {(roomData?.maxPlayers || 10) <= 2
                 ? "2 Players"
-                : `2–${roomData?.maxPlayers || 6} Players`}
+                : `2–${roomData?.maxPlayers || 10} Players`}
             </p>
           </div>
 
@@ -664,7 +686,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               <span className="text-xs font-bold text-sage-bright/90 uppercase tracking-widest flex items-center gap-1.5">
                 <Users className="w-4 h-4 text-brass-bright" />
                 <span>
-                  Seated ({lobbyPlayers.length} / {roomData?.maxPlayers || 6})
+                  Seated ({lobbyPlayers.length} / {roomData?.maxPlayers || 10})
                 </span>
               </span>
 
@@ -708,9 +730,15 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
           </div>
         </div>
 
-        {/* Live Video Seats Grid */}
-        <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 my-auto">
-          {Array.from({ length: roomData?.maxPlayers || 6 }).map((_, idx) => {
+        {/* Live Video Seats Grid (two-row 5-per-row layout for 7-10 seat tables) */}
+        <div
+          className={`w-full grid my-auto ${
+            (roomData?.maxPlayers || 10) > 6
+              ? "grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3"
+              : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+          }`}
+        >
+          {Array.from({ length: roomData?.maxPlayers || 10 }).map((_, idx) => {
             const seatNum = idx + 1;
             const player = lobbyPlayers.find((p) => p.seatNumber === seatNum);
             const canKick = isHost && player && player.userId !== user?.id;

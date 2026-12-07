@@ -271,8 +271,8 @@ export const VideoTile: React.FC<VideoTileProps> = ({
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center bg-canvas">
-            <div className="w-9 h-9 sm:w-12 sm:h-12 mobile-landscape:w-6 mobile-landscape:h-6 rounded-full bg-surface-2 border-2 border-brass-deep/80 ring-2 ring-brass/25 shadow-[0_0_16px_rgba(0,0,0,0.45)] flex items-center justify-center">
-              <span className="font-display text-xs sm:text-sm mobile-landscape:text-[9px] font-bold tracking-wider text-brass-bright">
+            <div className="tile-avatar w-9 h-9 sm:w-12 sm:h-12 mobile-landscape:w-6 mobile-landscape:h-6 rounded-full bg-surface-2 border-2 border-brass-deep/80 ring-2 ring-brass/25 shadow-[0_0_16px_rgba(0,0,0,0.45)] flex items-center justify-center">
+              <span className="tile-initials font-display text-xs sm:text-sm mobile-landscape:text-[9px] font-bold tracking-wider text-brass-bright">
                 {initials}
               </span>
             </div>
@@ -283,7 +283,7 @@ export const VideoTile: React.FC<VideoTileProps> = ({
         )}
 
         {/* TOP-LEFT OVERLAY: Amber Countdown Badge (18s) + Cards-in-Hand Badge */}
-        <div className="absolute top-1.5 left-1.5 mobile-landscape:top-1 mobile-landscape:left-1 flex items-center gap-1 z-10 pointer-events-none">
+        <div className="tile-badges-tl absolute top-1.5 left-1.5 mobile-landscape:top-1 mobile-landscape:left-1 flex items-center gap-1 z-10 pointer-events-none">
           {showTurnRing && (
             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-brass text-canvas text-[9px] sm:text-[10px] mobile-landscape:text-[8px] font-black font-mono leading-none shadow-md">
               <span className="w-1.5 h-1.5 rounded-full bg-sage-deep" />
@@ -317,7 +317,7 @@ export const VideoTile: React.FC<VideoTileProps> = ({
         </div>
 
         {/* TOP-RIGHT OVERLAY: 3-Bar Emerald Speaking Equalizer (LiveKit isSpeaking) + Red Muted-Mic Icon */}
-        <div className="absolute top-1.5 right-1.5 mobile-landscape:top-1 mobile-landscape:right-1 flex items-center gap-1 z-10 pointer-events-none">
+        <div className="tile-badges-tr absolute top-1.5 right-1.5 mobile-landscape:top-1 mobile-landscape:right-1 flex items-center gap-1 z-10 pointer-events-none">
           {showSpeaking ? (
             <div
               className="flex items-end gap-[2px] h-4 px-1.5 py-0.5 rounded-full bg-sage/90 shadow-[0_0_10px_rgba(16,185,129,0.65)]"

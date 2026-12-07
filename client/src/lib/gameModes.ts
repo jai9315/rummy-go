@@ -35,15 +35,45 @@ export const GAME_MODE_OPTIONS: Array<{
  * - 2 players -> 1 deck (53 cards)
  * - 3-4 players -> 2 decks (106 cards)
  * - 5-6 players -> 3 decks (159 cards)
+ * - 7-8 players -> 4 decks (212 cards)
+ * - 9-10 players -> 5 decks (265 cards)
  */
 export function getDeckCountForPlayerCount(playerCount: number): number {
   if (playerCount <= 2) return 1;
   if (playerCount <= 4) return 2;
-  return 3;
+  if (playerCount <= 6) return 3;
+  if (playerCount <= 8) return 4;
+  return 5;
+}
+
+export const DECK_CARD_COUNTS: Record<number, number> = {
+  1: 53,
+  2: 106,
+  3: 159,
+  4: 212,
+  5: 265,
+};
+
+export const MAX_PLAYERS_CAP = 10;
+export const MIN_DECKS = 1;
+export const MAX_DECKS = 5;
+
+/**
+ * Safe server-minimum decks for a mode + seats (ceil((seats*handSize + 15) / 53)).
+ * - 13-card modes (POOL_RUMMY, CLOSED_JOKER): 2P->1, 3-7P->2, 8-10P->3
+ * - LEAST_COUNT (7 cards): 2-5P->1, 6-10P->2
+ */
+export function getMinDeckCount(
+  mode: GameMode | undefined,
+  playerCount: number
+): number {
+  const seats = Math.max(2, Math.min(MAX_PLAYERS_CAP, Math.floor(playerCount)));
+  const handSize = mode === "LEAST_COUNT" ? 7 : 13;
+  return Math.max(1, Math.ceil((seats * handSize + 15) / 53));
 }
 
 export function formatDeckCountLabel(deckCount?: number): string {
-  const count = deckCount === 1 ? 1 : deckCount === 3 ? 3 : 2;
+  const count = Math.max(1, Math.min(5, Math.floor(deckCount ?? 2) || 2));
   return `${count} Deck${count === 1 ? "" : "s"}`;
 }
 

@@ -113,7 +113,7 @@ body {
 }
 
 /* =========================================================================
-   Dekko Dynamic 2P–6P CSS Custom Properties (--tw, --th, --lw, --lh, --pw, --cw, --ch)
+   Dekko Dynamic 2P–10P CSS Custom Properties (--tw, --th, --lw, --lh, --pw, --cw, --ch)
    ========================================================================= */
 
 /* 2 Players (1 centered top opponent + generous local tile & cards) */
@@ -171,6 +171,50 @@ body {
   --ch: clamp(64px, 5.6vw, 82px);
 }
 
+/* 7 Players (2 top + 2 left + 2 right, micro tiles) */
+[data-players="7"] {
+  --tw: clamp(88px, 11.5vw, 152px);
+  --th: clamp(66px, 12.5vh, 110px);
+  --lw: clamp(96px, 11.5vw, 148px);
+  --lh: clamp(60px, 9.6vh, 96px);
+  --pw: clamp(44px, 4vw, 58px);
+  --cw: clamp(38px, 3.3vw, 50px);
+  --ch: clamp(56px, 4.9vw, 72px);
+}
+
+/* 8 Players (3 top + 2 left + 2 right, micro tiles) */
+[data-players="8"] {
+  --tw: clamp(78px, 10vw, 132px);
+  --th: clamp(60px, 11.5vh, 100px);
+  --lw: clamp(88px, 10.8vw, 136px);
+  --lh: clamp(56px, 8.8vh, 88px);
+  --pw: clamp(40px, 3.7vw, 54px);
+  --cw: clamp(35px, 3vw, 46px);
+  --ch: clamp(52px, 4.5vw, 66px);
+}
+
+/* 9 Players (4 top + 2 left + 2 right, micro tiles) */
+[data-players="9"] {
+  --tw: clamp(68px, 8.8vw, 114px);
+  --th: clamp(54px, 10.5vh, 90px);
+  --lw: clamp(80px, 10vw, 124px);
+  --lh: clamp(52px, 8vh, 80px);
+  --pw: clamp(37px, 3.4vw, 48px);
+  --cw: clamp(32px, 2.8vw, 42px);
+  --ch: clamp(47px, 4.1vw, 60px);
+}
+
+/* 10 Players (5 top + 2 left + 2 right, micro tiles) */
+[data-players="10"] {
+  --tw: clamp(60px, 7.8vw, 98px);
+  --th: clamp(50px, 9.5vh, 80px);
+  --lw: clamp(74px, 9.2vw, 114px);
+  --lh: clamp(48px, 7.4vh, 72px);
+  --pw: clamp(34px, 3.1vw, 44px);
+  --cw: clamp(29px, 2.5vw, 38px);
+  --ch: clamp(43px, 3.8vw, 54px);
+}
+
 /* Compact Video Mode: scales opponent tiles cleanly to 0.86 */
 body.compact,
 [data-compact-video="true"] {
@@ -224,6 +268,42 @@ body.compact,
     --cw: clamp(40px, 4.8vw, 50px);
     --ch: clamp(58px, 7vw, 74px);
   }
+  [data-players="7"] {
+    --tw: clamp(72px, 13.5vw, 112px);
+    --th: clamp(56px, 10.5vh, 84px);
+    --lw: clamp(78px, 16vw, 112px);
+    --lh: clamp(48px, 7.6vh, 64px);
+    --pw: clamp(40px, 5vw, 50px);
+    --cw: clamp(35px, 4.2vw, 44px);
+    --ch: clamp(50px, 6.1vw, 62px);
+  }
+  [data-players="8"] {
+    --tw: clamp(64px, 11.5vw, 98px);
+    --th: clamp(52px, 9.5vh, 76px);
+    --lw: clamp(70px, 14vw, 100px);
+    --lh: clamp(44px, 7vh, 58px);
+    --pw: clamp(36px, 4.5vw, 46px);
+    --cw: clamp(32px, 3.8vw, 40px);
+    --ch: clamp(46px, 5.6vw, 56px);
+  }
+  [data-players="9"] {
+    --tw: clamp(56px, 9.5vw, 86px);
+    --th: clamp(48px, 8.8vh, 68px);
+    --lw: clamp(62px, 12vw, 88px);
+    --lh: clamp(40px, 6.4vh, 52px);
+    --pw: clamp(33px, 4vw, 42px);
+    --cw: clamp(29px, 3.3vw, 36px);
+    --ch: clamp(42px, 5vw, 50px);
+  }
+  [data-players="10"] {
+    --tw: clamp(50px, 8vw, 74px);
+    --th: clamp(44px, 8vh, 60px);
+    --lw: clamp(54px, 10vw, 78px);
+    --lh: clamp(36px, 5.8vh, 48px);
+    --pw: clamp(30px, 3.6vw, 38px);
+    --cw: clamp(26px, 3vw, 32px);
+    --ch: clamp(38px, 4.4vw, 45px);
+  }
 }
 
 /* Compact Mobile Landscape Overrides (e.g. 844x390, 667x375): strictly zero-scroll */
@@ -273,6 +353,42 @@ body.compact,
     --cw: clamp(35px, 4.4vw, 42px);
     --ch: clamp(50px, 6.4vw, 60px);
   }
+  [data-players="7"] {
+    --tw: clamp(64px, 10vw, 92px);
+    --th: clamp(38px, 11vh, 48px);
+    --lw: clamp(64px, 9.5vw, 88px);
+    --lh: clamp(36px, 9.5vh, 44px);
+    --pw: clamp(34px, 4vw, 40px);
+    --cw: clamp(31px, 4vw, 37px);
+    --ch: clamp(44px, 5.7vw, 52px);
+  }
+  [data-players="8"] {
+    --tw: clamp(56px, 8.5vw, 78px);
+    --th: clamp(36px, 10vh, 44px);
+    --lw: clamp(56px, 8.5vw, 78px);
+    --lh: clamp(33px, 9vh, 40px);
+    --pw: clamp(31px, 3.6vw, 36px);
+    --cw: clamp(28px, 3.5vw, 34px);
+    --ch: clamp(40px, 5.2vw, 47px);
+  }
+  [data-players="9"] {
+    --tw: clamp(48px, 7vw, 66px);
+    --th: clamp(34px, 9vh, 40px);
+    --lw: clamp(50px, 7.5vw, 70px);
+    --lh: clamp(30px, 8vh, 37px);
+    --pw: clamp(28px, 3.2vw, 33px);
+    --cw: clamp(26px, 3vw, 31px);
+    --ch: clamp(36px, 4.7vw, 42px);
+  }
+  [data-players="10"] {
+    --tw: clamp(42px, 5.8vw, 56px);
+    --th: clamp(32px, 8.5vh, 36px);
+    --lw: clamp(44px, 6.5vw, 62px);
+    --lh: clamp(27px, 7.2vh, 34px);
+    --pw: clamp(26px, 2.9vw, 30px);
+    --cw: clamp(23px, 2.6vw, 28px);
+    --ch: clamp(32px, 4.2vw, 38px);
+  }
 }
 
 /* =========================================================================
@@ -307,16 +423,20 @@ body.compact,
 #leftSlot {
   grid-area: 2 / 1 / 3 / 2;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: clamp(6px, 1.4vh, 14px);
   z-index: 20;
 }
 
 #rightSlot {
   grid-area: 2 / 3 / 3 / 4;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: clamp(6px, 1.4vh, 14px);
   z-index: 20;
 }
 
@@ -515,6 +635,50 @@ body.compact,
 
 .move-feed-toast {
   animation: moveFeedIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Micro internals for 7-10 player tables: keep avatar and badges inside ~60-150px tiles */
+[data-players="7"] .tile-avatar,
+[data-players="8"] .tile-avatar {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+[data-players="9"] .tile-avatar,
+[data-players="10"] .tile-avatar {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-width: 1px;
+}
+[data-players="9"] .tile-initials,
+[data-players="10"] .tile-initials {
+  font-size: 10px;
+}
+[data-players="8"] .tile-badges-tl,
+[data-players="8"] .tile-badges-tr,
+[data-players="9"] .tile-badges-tl,
+[data-players="9"] .tile-badges-tr,
+[data-players="10"] .tile-badges-tl,
+[data-players="10"] .tile-badges-tr {
+  transform: scale(0.78);
+}
+[data-players="8"] .tile-badges-tl,
+[data-players="9"] .tile-badges-tl,
+[data-players="10"] .tile-badges-tl {
+  transform-origin: top left;
+}
+[data-players="8"] .tile-badges-tr,
+[data-players="9"] .tile-badges-tr,
+[data-players="10"] .tile-badges-tr {
+  transform-origin: top right;
+}
+
+/* Micro tiles for 7-10 player tables: keep floating names legible-but-compact */
+[data-players="7"] .tile-name-text,
+[data-players="8"] .tile-name-text,
+[data-players="9"] .tile-name-text,
+[data-players="10"] .tile-name-text {
+  font-size: 8px;
+  max-width: 52px;
 }
 
 /* Floating video-tile name/points text: subtle depth so text reads on any video without an opaque plate */

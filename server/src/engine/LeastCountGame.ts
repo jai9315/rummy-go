@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { Deck } from "./Deck";
+import { MAX_TABLE_PLAYERS, resolveDeckCount } from "./deckScaling";
 import { Evaluator } from "./Evaluator";
 import { GameOptions, PlayerInternalState } from "./Game";
 import {
@@ -133,7 +134,7 @@ export class LeastCountGame {
         ? Math.max(0, options.tossDurationMs)
         : 3500;
     if (options.deckCount !== undefined) {
-      this.configuredDeckCount = Math.max(1, Math.min(3, Math.floor(options.deckCount)));
+      this.configuredDeckCount = Math.max(1, Math.min(5, Math.floor(options.deckCount)));
     }
     this.turnTimeRemaining = this.turnTimeLimit;
     this.onStateUpdate = options.onStateUpdate;
@@ -188,8 +189,8 @@ export class LeastCountGame {
     if (this.status !== "WAITING") {
       throw new Error("Cannot add player to an ongoing game");
     }
-    if (this.players.size >= 6) {
-      throw new Error("Room is full (max 6 players)");
+    if (this.players.size >= MAX_TABLE_PLAYERS) {
+      throw new Error(`Room is full (max ${MAX_TABLE_PLAYERS} players)`);
     }
     this.players.set(id, {
       id,
@@ -389,7 +390,7 @@ export class LeastCountGame {
 
   /**
    * Starts a fresh Least Count round:
-   * - Dynamic deck count: 1 deck (53 cards) for 2 players, 2 decks (106 cards) for 3-4 players, 3 decks (159 cards) for 5-6 players.
+   * - Dynamic deck count: 1 deck (53 cards) for 2P, 2 decks (106) for 3-4P, 3 decks (159) for 5-6P, 4 decks (212) for 7-8P, 5 decks (265) for 9-10P.
    * - Deals 7 cards per active player, pops 1 face-up Wildcard Joker, and pops 1 face-up Open Card from closedDeck.
    * - First player starts in DISCARD phase.
    */
@@ -416,10 +417,13 @@ export class LeastCountGame {
     this.nextRoundEndsAt = null;
     this.tossResults = undefined;
 
-    // Host-configured deck count when set; otherwise 2P->1 / 3-4P->2 / 5-6P->3
-    const deckCount =
-      this.configuredDeckCount ??
-      (activePlayers.length <= 2 ? 1 : activePlayers.length <= 4 ? 2 : 3);
+    // Host-configured deck count when set (lifted to the safety floor); else
+    // capacity auto default: 2P->1 / 3-4P->2 / 5-6P->3 / 7-8P->4 / 9-10P->5
+    const deckCount = resolveDeckCount(
+      this.configuredDeckCount ?? undefined,
+      activePlayers.length,
+      LEAST_COUNT_HAND_SIZE
+    );
     this.deck.reset(deckCount);
     this.deck.shuffle();
 

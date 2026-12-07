@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { Request, Response, Router } from "express";
 import QRCode from "qrcode";
 import { config } from "../config";
+import { autoDeckCount, minimumDeckCount, clampDeckCount } from "../engine/deckScaling";
 import { prisma, RoomPlayerRecord } from "../db/prisma";
 import { GameMode } from "../engine/types";
 import { AuthenticatedRequest, authMiddleware } from "../middleware/auth";
@@ -76,16 +77,17 @@ export function createRoomsRouter(roomManager?: RoomManager): Router {
         const turnTimeLimitSeconds =
           body.turnTimeLimitSeconds ?? body.turnTimerSeconds ?? 30;
         const targetPoints = body.targetPoints ?? 101;
-        const maxPlayers = body.maxPlayers ?? 6;
+        const maxPlayers = Math.max(2, Math.min(10, Math.floor(body.maxPlayers ?? 6) || 6));
         const roundCount = body.roundCount ?? 1;
         const entryPoints = body.entryPoints ?? 80;
-        // Deck count: host choice wins; smart default by capacity (2P->1 / 3-4P->2 / 5-6P->3).
-        // 13-card modes with 4+ players always get >= 2 decks so the deal never runs short.
-        const smartDeckCount = maxPlayers <= 2 ? 1 : maxPlayers <= 4 ? 2 : 3;
-        let deckCount = body.deckCount ?? smartDeckCount;
-        if (gameMode !== "LEAST_COUNT" && maxPlayers >= 4 && deckCount < 2) {
-          deckCount = 2;
-        }
+        // Deck count: host choice wins but is clamped to 1-5 and lifted to the
+        // mode-aware safety floor (ceil((seats * handSize + 15) / 53)) so the deal
+        // can never run short. Auto default: 2P->1 / 3-4P->2 / 5-6P->3 / 7-8P->4 / 9-10P->5.
+        const cardsPerPlayer = gameMode === "LEAST_COUNT" ? 7 : 13;
+        const safeFloor = minimumDeckCount(maxPlayers, cardsPerPlayer);
+        let deckCount = body.deckCount ?? Math.max(autoDeckCount(maxPlayers), safeFloor);
+        deckCount = clampDeckCount(deckCount);
+        if (deckCount < safeFloor) deckCount = safeFloor;
 
         let roomCode = generateRoomCode();
         // Ensure uniqueness

@@ -27,13 +27,17 @@ export class Deck {
   }
 
   /**
-   * Resets deck to Indian Rummy shoe configuration based on active player count:
+   * Resets deck to Indian Rummy shoe configuration:
    * - 1 deck (53 cards: 52 + 1 Printed Joker) for 2 players
    * - 2 decks (106 cards: 104 + 2 Printed Jokers) for 3–4 players
-   * - 3 decks (159 cards: 156 + 3 Printed Jokers) for 5–6 players
+   * - 3 decks (159 cards) for 5–6 players
+   * - 4 decks (212 cards) for 7–8 players
+   * - 5 decks (265 cards) for 9–10 players
+   * Supported range: 1–5 decks (clamped).
    */
   public reset(deckCount: number = 2): void {
-    const normalizedCount = deckCount <= 1 ? 1 : deckCount === 2 ? 2 : 3;
+    const clamped = Number.isFinite(deckCount) ? Math.floor(deckCount) : 1;
+    const normalizedCount = Math.max(1, Math.min(5, clamped));
     this.deckCount = normalizedCount;
     this.cards = [];
     let idCounter = 1;

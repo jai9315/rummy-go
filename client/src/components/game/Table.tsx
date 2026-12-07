@@ -180,26 +180,40 @@ const FELT_THEMES: Array<{
 ];
 
 /**
- * Arranges 1–5 opponents clockwise into the Dekko Dynamic Video Ring:
+ * Arranges up to 9 opponents clockwise into the Dekko Dynamic Video Ring:
  * - 2P (1 opp): 1 centered top tile
  * - 3P (2 opps): 2 side-by-side top tiles
  * - 4P (3 opps): 3 balanced top tiles
- * - 5P (4 opps): 2 top tiles + 2 flanking left/right tiles
- * - 6P (5 opps): 3 top tiles + 2 flanking left/right tiles
+ * - 5P (4 opps): left flank + 2 top tiles + right flank
+ * - 6P (5 opps): left flank + 3 top tiles + right flank
+ * - 7P (6 opps): 2 left + 2 top + 2 right (micro tiles)
+ * - 8P (7 opps): 2 left + 3 top + 2 right (micro tiles)
+ * - 9P (8 opps): 2 left + 4 top + 2 right (micro tiles)
+ * - 10P (9 opps): 2 left + 5 top + 2 right (micro tiles)
  */
 function arrangeOpponentsForRing(opponents: PlayerPublicInfo[]): {
   top: PlayerPublicInfo[];
-  left: PlayerPublicInfo | null;
-  right: PlayerPublicInfo | null;
+  left: PlayerPublicInfo[];
+  right: PlayerPublicInfo[];
 } {
-  const list = opponents.slice(0, 5);
-  if (list.length <= 3) {
-    return { top: list, left: null, right: null };
+  const list = opponents.slice(0, 9);
+  const n = list.length;
+  if (n <= 3) {
+    return { top: list, left: [], right: [] };
   }
-  if (list.length === 4) {
-    return { left: list[0], top: [list[1], list[2]], right: list[3] };
+  if (n === 4) {
+    return { left: [list[0]], top: [list[1], list[2]], right: [list[3]] };
   }
-  return { left: list[0], top: [list[1], list[2], list[3]], right: list[4] };
+  if (n === 5) {
+    return { left: [list[0]], top: [list[1], list[2], list[3]], right: [list[4]] };
+  }
+  // 6-9 opponents (7-10 players): 2 flanks each side + centered 2-5 top tiles
+  const topCount = n - 4;
+  return {
+    left: [list[0], list[1]],
+    top: list.slice(2, 2 + topCount),
+    right: list.slice(2 + topCount),
+  };
 }
 
 function getMeldBadgeLabel(type: MeldType): {
@@ -712,7 +726,7 @@ const TableStage: React.FC<TableStageProps> = ({
     if (!gameState) {
       return {
         selfPlayer: undefined,
-        ringOpponents: { top: [] as PlayerPublicInfo[], left: null as PlayerPublicInfo | null, right: null as PlayerPublicInfo | null },
+        ringOpponents: { top: [] as PlayerPublicInfo[], left: [] as PlayerPublicInfo[], right: [] as PlayerPublicInfo[] },
       };
     }
     const sorted = [...gameState.players].sort(
@@ -883,17 +897,17 @@ const TableStage: React.FC<TableStageProps> = ({
 
       {/* BAND 2: 3-COLUMN x 2-ROW CSS GRID ARENA (#arena) + DYNAMIC 2P–6P VIDEO RING + OVAL FELT TABLE */}
       <main id="arena" className="relative">
-        {/* TOP OPPONENT ROW (spans 1 / 1 / 2 / 4: 1 tile for 2P; 2 for 3P/5P; 3 for 4P/6P) */}
+        {/* TOP OPPONENT ROW (2P: 1 tile; 3P: 2; 4P: 3; 5P: 2; 6P: 3; 7P: 2; 8P: 3; 9P: 4; 10P: 5) */}
         {ringOpponents.top.length > 0 && (
           <div id="topRow">
             {ringOpponents.top.map((opp) => renderOpponentTile(opp, "top"))}
           </div>
         )}
 
-        {/* LEFT FLANK SLOT (2 / 1: renders automatically for 5P & 6P) */}
-        {ringOpponents.left && (
+        {/* LEFT FLANK SLOT (2 / 1: 1 tile for 5P-6P, stacked 2 tiles for 7P-10P) */}
+        {ringOpponents.left.length > 0 && (
           <div id="leftSlot">
-            {renderOpponentTile(ringOpponents.left, "left")}
+            {ringOpponents.left.map((opp) => renderOpponentTile(opp, "left"))}
           </div>
         )}
 
@@ -914,6 +928,11 @@ const TableStage: React.FC<TableStageProps> = ({
                     {formatTableModeSubtitle(
                       gameState?.gameMode,
                       gameState?.targetPoints ?? 101
+                    )}{" "}
+                    • {gameState?.players?.length ?? 2} Players •{" "}
+                    {formatDeckCountLabel(
+                      gameState?.deckCount ??
+                        getDeckCountForPlayerCount(gameState?.players?.length ?? 2)
                     )}
                   </span>
                 </div>
@@ -1046,10 +1065,10 @@ const TableStage: React.FC<TableStageProps> = ({
           </div>
         </div>
 
-        {/* RIGHT FLANK SLOT (2 / 3: renders automatically for 5P & 6P) */}
-        {ringOpponents.right && (
+        {/* RIGHT FLANK SLOT (2 / 3: 1 tile for 5P-6P, stacked 2 tiles for 7P-10P) */}
+        {ringOpponents.right.length > 0 && (
           <div id="rightSlot">
-            {renderOpponentTile(ringOpponents.right, "right")}
+            {ringOpponents.right.map((opp) => renderOpponentTile(opp, "right"))}
           </div>
         )}
       </main>
@@ -1376,6 +1395,7 @@ export const Table: React.FC<TableProps> = ({
     toggleCompactVideo,
     togglePokerFaceEnabled,
     requestRetry,
+    connectionError,
   } = useVideoStore();
 
   const [copiedCode, setCopiedCode] = useState(false);
@@ -1930,7 +1950,7 @@ export const Table: React.FC<TableProps> = ({
 
   const isVideoLive = videoStatus === "live" || videoStatus === "audio-only";
   const activePlayerCount = Math.min(
-    6,
+    10,
     Math.max(2, gameState?.players.length ?? 2)
   );
 
@@ -2115,6 +2135,7 @@ export const Table: React.FC<TableProps> = ({
 
           {/* LIVE VIDEO Pulsing Pill */}
           <div
+            title={connectionError ?? videoStatusLabel}
             className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1 mobile-landscape:py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border shrink-0 ${
               videoStatus === "live"
                 ? "bg-sage/15 border-sage/40 text-sage-bright"
@@ -2141,10 +2162,11 @@ export const Table: React.FC<TableProps> = ({
               <button
                 type="button"
                 onClick={requestRetry}
-                className="ml-0.5 text-brass-bright hover:text-ink transition"
-                title="Reconnect Video"
+                className="ml-0.5 inline-flex items-center gap-1 pl-1.5 border-l border-ink/20 text-brass-bright hover:text-ink transition normal-case tracking-normal"
+                title={connectionError ? `${connectionError} — click to retry` : "Retry Video"}
               >
-                <RefreshCw className="w-2.5 h-2.5" />
+                <RefreshCw className="w-3 h-3" />
+                <span>Retry Video</span>
               </button>
             )}
           </div>

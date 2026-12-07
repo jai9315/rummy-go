@@ -373,9 +373,11 @@ export class RoomManager {
   /**
    * Configures a custom per-room turn timer limit (15..120 seconds).
    */
-  /** Host-selected deck count for a room (1 | 2 | 3). In-memory, like turn time limit. */
+  /** Host-selected deck count for a room (1-5). In-memory, like turn time limit. */
   public setRoomDeckCount(roomCode: string, deckCount: number): void {
-    const clamped = deckCount <= 1 ? 1 : deckCount === 2 ? 2 : 3;
+    const clamped = !Number.isFinite(deckCount)
+      ? 1
+      : Math.max(1, Math.min(5, Math.floor(deckCount)));
     this.roomDeckCounts.set(roomCode.trim().toUpperCase(), clamped);
   }
 
@@ -1537,7 +1539,7 @@ export class RoomManager {
 
           const playersMap = this.lobbyPlayers.get(code);
           const currentPlayerCount = playersMap?.size ?? 0;
-          const roomCap = Math.min(room.maxPlayers || 6, 6);
+          const roomCap = Math.min(Math.max(2, room.maxPlayers || 10), 10);
           if (currentPlayerCount >= roomCap) {
             socket.emit("ERROR", { message: "Room is already full" });
             return;

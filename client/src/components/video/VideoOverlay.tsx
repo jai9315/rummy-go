@@ -21,10 +21,17 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { AttachableVideoTrack } from "@/components/video/VideoTile";
 import { api } from "@/lib/api";
+import {
+  DISCONNECTED_FAILURE,
+  UNREACHABLE_FAILURE,
+  categorizeRoomError,
+  categorizeTokenError,
+} from "@/lib/videoFailure";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useVideoStore } from "@/store/useVideoStore";
 
@@ -280,6 +287,66 @@ function LiveKitMediaBridge({
   );
 }
 
+const MAX_AUTO_RETRIES = 3;
+const RETRY_BACKOFF_MS = [1500, 4000, 8000];
+const CONNECT_WATCHDOG_MS = 12000;
+
+interface ConnectionWatchdogProps {
+  onConnected: () => void;
+  onUnreachable: () => void;
+  onDropped: () => void;
+}
+
+/**
+ * Watches the live connection INSIDE <LiveKitRoom>.
+ * - Connected -> reports success once.
+ * - Connected -> Disconnected transition -> reports a hard drop.
+ * - Never connects within CONNECT_WATCHDOG_MS -> reports unreachable.
+ */
+function ConnectionWatchdog({
+  onConnected,
+  onUnreachable,
+  onDropped,
+}: ConnectionWatchdogProps) {
+  const connectionState = useConnectionState();
+  const wasConnectedRef = useRef(false);
+  const reportedRef = useRef(false);
+  const onConnectedRef = useRef(onConnected);
+  const onUnreachableRef = useRef(onUnreachable);
+  const onDroppedRef = useRef(onDropped);
+  onConnectedRef.current = onConnected;
+  onUnreachableRef.current = onUnreachable;
+  onDroppedRef.current = onDropped;
+
+  useEffect(() => {
+    if (connectionState === ConnectionState.Connected) {
+      wasConnectedRef.current = true;
+      if (!reportedRef.current) {
+        reportedRef.current = true;
+        onConnectedRef.current();
+      }
+      return;
+    }
+    if (
+      wasConnectedRef.current &&
+      connectionState === ConnectionState.Disconnected
+    ) {
+      onDroppedRef.current();
+    }
+  }, [connectionState]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (!wasConnectedRef.current) {
+        onUnreachableRef.current();
+      }
+    }, CONNECT_WATCHDOG_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  return null;
+}
+
 interface VideoOverlayProps {
   roomCode: string;
   children?: React.ReactNode;
@@ -298,16 +365,74 @@ export const VideoOverlay: React.FC<VideoOverlayProps> = ({
   const [serverUrl, setServerUrl] = useState<string | null>(null);
   const [fallbackReason, setFallbackReason] = useState<string | null>(null);
 
+  const autoRetryCountRef = useRef(0);
+  const retryTimerRef = useRef<number | null>(null);
+  // Stable LiveKitRoom options: creating a new object identity every render
+  // can tear down and re-establish the Room — keep it memoized once.
+  const roomOptions = useMemo(
+    () => ({
+      adaptiveStream: true,
+      dynacast: true,
+    }),
+    []
+  );
+
   const {
     cameraPermissionDenied,
     retryNonce,
+    videoStatus,
     setVideoCredentials,
     setCameraPermissionDenied,
     setMicPermissionDenied,
     setConnectionError,
     setVideoStatus,
+    requestRetry,
     resetVideo,
   } = useVideoStore();
+
+  const requestRetryRef = useRef(requestRetry);
+  requestRetryRef.current = requestRetry;
+  const scheduleAutoRetry = useCallback(
+    (retryable: boolean) => {
+      if (!retryable) return;
+      const attempt = autoRetryCountRef.current;
+      if (attempt >= MAX_AUTO_RETRIES) {
+        console.warn(
+          `LiveKit: auto-retry budget exhausted (${MAX_AUTO_RETRIES} attempts). Use the Retry Video button.`
+        );
+        return;
+      }
+      const delay = RETRY_BACKOFF_MS[attempt] ?? RETRY_BACKOFF_MS[RETRY_BACKOFF_MS.length - 1];
+      autoRetryCountRef.current = attempt + 1;
+      console.warn(
+        `LiveKit: scheduling auto-retry ${attempt + 1}/${MAX_AUTO_RETRIES} in ${delay}ms`
+      );
+      if (retryTimerRef.current) window.clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = window.setTimeout(() => {
+        retryTimerRef.current = null;
+        setVideoStatus("connecting", "Connecting...");
+        requestRetryRef.current();
+      }, delay);
+    },
+    [setVideoStatus]
+  );
+
+  // Auto-retry budget refills once the connection is healthy again
+  useEffect(() => {
+    if (videoStatus === "live" || videoStatus === "audio-only") {
+      autoRetryCountRef.current = 0;
+    }
+  }, [videoStatus]);
+
+  // Cleanup any pending auto-retry timer on unmount
+  useEffect(() => {
+    return () => {
+      if (retryTimerRef.current) {
+        window.clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -322,8 +447,11 @@ export const VideoOverlay: React.FC<VideoOverlayProps> = ({
         if (!mounted) return;
         if (data?.token && data?.serverUrl) {
           if (data.serverUrl.includes("your-livekit-server.example.com")) {
+            console.warn(
+              "LiveKit: placeholder LIVEKIT_URL detected in server env — set a real wss:// URL"
+            );
             setFallbackReason("Configure LIVEKIT_URL");
-            setConnectionError("Placeholder LiveKit URL detected in .env");
+            setConnectionError("Placeholder LiveKit URL detected in server configuration");
             setVideoStatus("offline", "Configure LiveKit");
             return;
           }
@@ -332,20 +460,23 @@ export const VideoOverlay: React.FC<VideoOverlayProps> = ({
           setVideoCredentials(data.token, data.serverUrl);
           setFallbackReason(null);
         } else {
+          console.warn("LiveKit: token endpoint returned an empty payload");
           setFallbackReason("Video Unavailable");
-          setVideoStatus("offline", "Video Offline");
+          setConnectionError("Token endpoint returned no credentials");
+          setVideoStatus("offline", "Token error");
+          scheduleAutoRetry(true);
         }
       })
       .catch((err: unknown) => {
         if (!mounted) return;
-        console.warn("LiveKit token fetch failed or offline mode:", err);
+        const failure = categorizeTokenError(err);
+        console.warn(`LiveKit: ${failure.detail}`);
         setToken(null);
         setServerUrl(null);
-        setFallbackReason("Video Offline");
-        setConnectionError(
-          err instanceof Error ? err.message : "LiveKit unavailable"
-        );
-        setVideoStatus("offline", "Video Offline");
+        setFallbackReason(failure.label);
+        setConnectionError(failure.detail);
+        setVideoStatus("offline", failure.label);
+        scheduleAutoRetry(failure.retryable);
       });
 
     return () => {
@@ -357,6 +488,7 @@ export const VideoOverlay: React.FC<VideoOverlayProps> = ({
     setVideoCredentials,
     setConnectionError,
     setVideoStatus,
+    scheduleAutoRetry,
   ]);
 
   // Reset store credentials cleanly on unmount
@@ -384,17 +516,43 @@ export const VideoOverlay: React.FC<VideoOverlayProps> = ({
 
   const handleLiveKitError = useCallback(
     (err: Error) => {
-      console.warn("LiveKit room error:", err);
-      if (isPermissionOrDeviceError(err)) {
+      const failure = categorizeRoomError(err);
+      console.warn(`LiveKit: ${failure.detail}`);
+      if (failure.kind === "permission") {
         setCameraPermissionDenied(true);
         return;
       }
-      setConnectionError(err.message);
-      setFallbackReason("Video Unavailable");
-      setVideoStatus("offline", "Video Offline");
+      setConnectionError(failure.detail);
+      setFallbackReason(failure.label);
+      setVideoStatus("offline", failure.label);
+      scheduleAutoRetry(failure.retryable);
     },
-    [setCameraPermissionDenied, setConnectionError, setVideoStatus]
+    [setCameraPermissionDenied, setConnectionError, setVideoStatus, scheduleAutoRetry]
   );
+
+  const handleWatchdogConnected = useCallback(() => {
+    autoRetryCountRef.current = 0;
+  }, []);
+
+  const handleWatchdogUnreachable = useCallback(() => {
+    console.warn(`LiveKit: ${UNREACHABLE_FAILURE.detail}`);
+    setToken(null);
+    setServerUrl(null);
+    setConnectionError(UNREACHABLE_FAILURE.detail);
+    setFallbackReason(UNREACHABLE_FAILURE.label);
+    setVideoStatus("offline", UNREACHABLE_FAILURE.label);
+    scheduleAutoRetry(true);
+  }, [setConnectionError, setVideoStatus, scheduleAutoRetry]);
+
+  const handleWatchdogDropped = useCallback(() => {
+    console.warn(`LiveKit: ${DISCONNECTED_FAILURE.detail}`);
+    setToken(null);
+    setServerUrl(null);
+    setConnectionError(DISCONNECTED_FAILURE.detail);
+    setFallbackReason(DISCONNECTED_FAILURE.label);
+    setVideoStatus("offline", DISCONNECTED_FAILURE.label);
+    scheduleAutoRetry(DISCONNECTED_FAILURE.retryable);
+  }, [setConnectionError, setVideoStatus, scheduleAutoRetry]);
 
   const fallbackContext = useMemo<LiveKitMediaContextValue>(
     () => ({
@@ -417,10 +575,16 @@ export const VideoOverlay: React.FC<VideoOverlayProps> = ({
         connect={true}
         video={false}
         audio={false}
+        options={roomOptions}
         onMediaDeviceFailure={handleMediaDeviceFailure}
         onError={handleLiveKitError}
         className="w-full h-full flex flex-col flex-1 min-h-0"
       >
+        <ConnectionWatchdog
+          onConnected={handleWatchdogConnected}
+          onUnreachable={handleWatchdogUnreachable}
+          onDropped={handleWatchdogDropped}
+        />
         <LiveKitMediaBridge audioOnlyMode={cameraPermissionDenied}>
           {children}
         </LiveKitMediaBridge>

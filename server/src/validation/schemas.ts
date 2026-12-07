@@ -125,10 +125,10 @@ export const createRoomSchema = z.object({
     .optional(),
   gameMode: gameModeSchema.optional(),
   targetPoints: optionalFiniteInt(20, 500, "targetPoints"),
-  maxPlayers: optionalFiniteInt(2, 6, "maxPlayers"),
+  maxPlayers: optionalFiniteInt(2, 10, "maxPlayers"),
   roundCount: optionalFiniteInt(1, 20, "roundCount"),
   entryPoints: optionalFiniteInt(40, 500, "entryPoints"),
-  deckCount: optionalFiniteInt(1, 3, "deckCount"),
+  deckCount: optionalFiniteInt(1, 5, "deckCount"),
   turnTimerSeconds: optionalFiniteInt(15, 120, "turnTimerSeconds"),
   turnTimeLimitSeconds: optionalFiniteInt(15, 120, "turnTimeLimitSeconds"),
   password: z

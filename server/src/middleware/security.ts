@@ -53,6 +53,13 @@ export const authRateLimiter = createRateLimiter({
   message: "Too many authentication attempts. Please try again later.",
 });
 
+/** LiveKit token limiter: max 120 requests per 5 minutes per IP (video reconnects are chatty) */
+export const livekitRateLimiter = createRateLimiter({
+  windowMs: 5 * 60 * 1000,
+  limit: 120,
+  message: "Too many video token requests. Please retry shortly.",
+});
+
 /** General API limiter: max 200 requests per 15 minutes per IP */
 export const apiRateLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,

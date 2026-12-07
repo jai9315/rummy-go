@@ -29,19 +29,19 @@ const GAME_MODES = [
     id: "POOL_RUMMY",
     name: "101 / 201 Pool",
     detail: "13 cards, classic declaration scoring. First out of points wins the pool.",
-    meta: "2–6 players",
+    meta: "2–10 players",
   },
   {
     id: "CLOSED_JOKER",
     name: "Closed Joker",
     detail: "A hidden wild joker held server-side, revealed once you complete a pure sequence. Pick it up and turn the table.",
-    meta: "2–6 players",
+    meta: "2–10 players",
   },
   {
     id: "LEAST_COUNT",
     name: "Least Count",
     detail: "7 cards. Pile up low, knock with a ≤ 5 point show, and beware the +50 false show.",
-    meta: "2–6 players",
+    meta: "2–10 players",
   },
 ];
 
