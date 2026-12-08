@@ -5,10 +5,11 @@
  *   2P -> 1 deck (53),  3-4P -> 2 decks (106),  5-6P -> 3 decks (159),
  *   7-8P -> 4 decks (212),  9-10P -> 5 decks (265)
  *
- * Hard server minimums are enforced at deal time so the shoe can never run
- * short, regardless of host configuration:
- *   required >= ceil((playerCount * cardsPerPlayer + 15) / 53)
- * where +15 is the safety buffer for the closed pile / joker / top card.
+ * Hosts can pin ANY exact deck count from 1 to 5. A pinned count is always
+ * respected as long as it is mathematically possible to deal the opening
+ * round: every seat's hand plus the 2 table cards (joker cut + open card).
+ * A count below that strict bound is rejected with a clear error; no small
+ * buffer or padding is added on top of the requirement.
  *   - 13-card modes (POOL_RUMMY, CLOSED_JOKER): cardsPerPlayer = 13
  *   - LEAST_COUNT: cardsPerPlayer = 7
  */
@@ -17,8 +18,8 @@ export const MIN_DECK_COUNT = 1;
 export const MAX_DECK_COUNT = 5;
 export const MAX_TABLE_PLAYERS = 10;
 export const CARDS_PER_STANDARD_DECK = 53;
-/** Safety buffer: cards reserved before dealing (wild joker cut + closed pile headroom). */
-export const DEAL_SAFETY_BUFFER = 15;
+/** Cards dealt face-up at the table beyond every seat's hand (joker cut + open card). */
+export const TABLE_CARDS = 2;
 
 export function clampDeckCount(raw: number): number {
   if (!Number.isFinite(raw)) return MIN_DECK_COUNT;
@@ -35,29 +36,51 @@ export function autoDeckCount(playerCount: number): number {
   return 5;
 }
 
-/** Unsafe-dealing floor for the given capacity & hand size. */
+/** Strict minimum decks required to deal the opening round (seats*hand + 2 table cards). */
 export function minimumDeckCount(playerCount: number, cardsPerPlayer: number): number {
   const n = Math.max(2, Math.min(MAX_TABLE_PLAYERS, Math.floor(playerCount)));
   const cards = Math.max(1, Math.floor(cardsPerPlayer));
   return Math.max(
     MIN_DECK_COUNT,
-    Math.ceil((n * cards + DEAL_SAFETY_BUFFER) / CARDS_PER_STANDARD_DECK)
+    Math.ceil((n * cards + TABLE_CARDS) / CARDS_PER_STANDARD_DECK)
+  );
+}
+
+/** True iff the chosen deck count can deal the opening round (seats*hand + 2 table cards). */
+export function isDeckCountFeasible(
+  deckCount: number,
+  playerCount: number,
+  cardsPerPlayer: number
+): boolean {
+  if (!Number.isFinite(deckCount)) return false;
+  const n = Math.max(2, Math.min(MAX_TABLE_PLAYERS, Math.floor(playerCount)));
+  const cards = Math.max(1, Math.floor(cardsPerPlayer));
+  return (
+    Math.floor(deckCount) * CARDS_PER_STANDARD_DECK >= n * cards + TABLE_CARDS
   );
 }
 
 /**
  * Resolves the deck count for a round:
- * host-configured count (if any) wins but is lifted to the safety floor;
- * otherwise the capacity auto-default is used (also lifted to the floor).
+ * - An explicit host-pinned count is respected EXACTLY, provided it can deal
+ *   the opening round; otherwise this throws so the caller can reject the deal.
+ * - With no pinned count the capacity auto-default is used.
  */
 export function resolveDeckCount(
   configured: number | undefined,
   playerCount: number,
   cardsPerPlayer: number
 ): number {
-  const floor = minimumDeckCount(playerCount, cardsPerPlayer);
+  const n = Math.max(2, Math.min(MAX_TABLE_PLAYERS, Math.floor(playerCount)));
+  const minRequired = minimumDeckCount(n, cardsPerPlayer);
   if (configured !== undefined) {
-    return Math.max(clampDeckCount(configured), floor);
+    const chosen = clampDeckCount(configured);
+    if (!isDeckCountFeasible(chosen, n, cardsPerPlayer)) {
+      throw new Error(
+        `${chosen} deck${chosen === 1 ? "" : "s"} cannot deal ${n} players (${cardsPerPlayer} cards each + 2 table cards). Need at least ${minRequired} deck${minRequired === 1 ? "" : "s"}.`
+      );
+    }
+    return chosen;
   }
-  return Math.max(autoDeckCount(playerCount), floor);
+  return Math.max(autoDeckCount(n), minRequired);
 }

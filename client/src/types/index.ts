@@ -249,6 +249,7 @@ export interface RoomInfo {
   targetPoints?: number;
   gameMode?: GameMode;
   entryPoints: number;
+  deckCount?: number;
   turnTimeLimitSeconds?: number;
   hasPassword?: boolean;
   status: string;

@@ -191,11 +191,20 @@ export const socketUpdateRoomSettingsSchema = z
   .object({
     gameMode: gameModeSchema.optional(),
     targetPoints: optionalFiniteInt(20, 500, "targetPoints"),
+    deckCount: z
+      .number({ message: "deckCount must be a number" })
+      .int("deckCount must be a whole number")
+      .min(1, "deckCount must be at least 1")
+      .max(5, "deckCount must be at most 5")
+      .optional(),
   })
   .refine(
-    (data) => data.gameMode !== undefined || data.targetPoints !== undefined,
+    (data) =>
+      data.gameMode !== undefined ||
+      data.targetPoints !== undefined ||
+      data.deckCount !== undefined,
     {
-      message: "Provide gameMode or targetPoints to update",
+      message: "Provide gameMode, targetPoints or deckCount to update",
     }
   );
 

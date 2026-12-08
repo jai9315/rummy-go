@@ -464,8 +464,9 @@ export class Game {
     this.nextRoundEndsAt = null;
     this.tossResults = undefined;
 
-    // Host-configured deck count when set (lifted to the safety floor); else
-    // capacity auto default: 2P->1 / 3-4P->2 / 5-6P->3 / 7-8P->4 / 9-10P->5
+    // Host-configured deck count when set (respected exactly when the deal is
+    // feasible; resolveDeckCount throws otherwise); else capacity auto default:
+    // 2P->1 / 3-4P->2 / 5-6P->3 / 7-8P->4 / 9-10P->5
     const deckCount = resolveDeckCount(
       this.configuredDeckCount ?? undefined,
       activePlayers.length,

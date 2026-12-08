@@ -143,24 +143,24 @@ test("LEAST_COUNT: 10-player deal deals 7 distinct cards each; closed deck non-e
   game.stopTimer();
 });
 
-test("Host-configured undersized shoe is lifted to the safety floor (10P, 13-card, 2 decks -> 3)", () => {
+test("Host-configured impossible shoe is rejected (10P, 13-card, 2 decks)", () => {
   const game = new Game("cap_floor_10", "cap_room_floor", "CAPFL1", {
     gameMode: "POOL_RUMMY",
     roundCount: 1,
     tossDurationMs: 0,
-    deckCount: 2, // unsafe for 10 players in 13-card mode
+    deckCount: 2, // cannot deal 10 x 13 + 2 table cards (132 > 106)
   });
   addTenPlayers(game);
-  game.startToss();
-
-  assert.ok(
-    game.deck.deckCount >= 3,
-    `unsafe shoe must be lifted to at least 3 decks, got ${game.deck.deckCount}`
+  assert.throws(
+    () => game.startToss(),
+    /cannot deal|minimum/i,
+    "impossible deck count must be rejected, never silently lifted"
   );
-  const hands = PLAYER_IDS.map((id) => game.getPrivateHandForPlayer(id));
-  assertDistinctDeal(hands, 13);
-  assert.ok(game.deck.count > 0);
-  game.stopTimer();
+  try {
+    game.stopTimer();
+  } catch {
+    /* game may not have spun up timers */
+  }
 });
 
 test("Capacity auto-default deals a full 10-player round when deckCount is omitted", () => {

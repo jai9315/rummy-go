@@ -59,9 +59,12 @@ export const MIN_DECKS = 1;
 export const MAX_DECKS = 5;
 
 /**
- * Safe server-minimum decks for a mode + seats (ceil((seats*handSize + 15) / 53)).
- * - 13-card modes (POOL_RUMMY, CLOSED_JOKER): 2P->1, 3-7P->2, 8-10P->3
- * - LEAST_COUNT (7 cards): 2-5P->1, 6-10P->2
+ * Strict feasibility minimum for a mode + seats
+ * (ceil((seats*handSize + 2 table cards) / 53)).
+ * Hosts may pin any count at or above this; the server rejects only picks
+ * that cannot deal the opening round.
+ * - 13-card modes (POOL_RUMMY, CLOSED_JOKER): 2-3P->1, 4-8P->2, 9-10P->3
+ * - LEAST_COUNT (7 cards): 2-7P->1, 8-10P->2
  */
 export function getMinDeckCount(
   mode: GameMode | undefined,
@@ -69,7 +72,7 @@ export function getMinDeckCount(
 ): number {
   const seats = Math.max(2, Math.min(MAX_PLAYERS_CAP, Math.floor(playerCount)));
   const handSize = mode === "LEAST_COUNT" ? 7 : 13;
-  return Math.max(1, Math.ceil((seats * handSize + 15) / 53));
+  return Math.max(1, Math.ceil((seats * handSize + 2) / 53));
 }
 
 export function formatDeckCountLabel(deckCount?: number): string {

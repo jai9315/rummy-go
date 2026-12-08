@@ -51,6 +51,7 @@ interface GameStoreState {
     roomCode: string;
     gameMode: GameMode;
     targetPoints: number;
+    deckCount?: number;
   } | null;
   isMuted: boolean;
   feltTheme: FeltTheme;
@@ -77,7 +78,12 @@ interface GameStoreState {
   setPendingInvite: (invite: RoomInvite | null) => void;
   clearPendingInvite: () => void;
   setRoomSettingsOverride: (
-    override: { roomCode: string; gameMode: GameMode; targetPoints: number } | null
+    override: {
+      roomCode: string;
+      gameMode: GameMode;
+      targetPoints: number;
+      deckCount?: number;
+    } | null
   ) => void;
   toggleMuted: () => void;
   setFeltTheme: (theme: FeltTheme) => void;

@@ -29,9 +29,12 @@ import Skeleton from "../Skeleton";
 import { useLiveKitMedia } from "@/components/video/VideoOverlay";
 import { getPlayerInitials, VideoTile } from "@/components/video/VideoTile";
 import {
+  DECK_CARD_COUNTS,
   formatModeShortLabel,
   formatTableModeSubtitle,
   GAME_MODE_OPTIONS,
+  getDeckCountForPlayerCount,
+  getMinDeckCount,
 } from "../../lib/gameModes";
 import { useAuthStore } from "../../store/useAuthStore";
 import { useFriendsStore } from "../../store/useFriendsStore";
@@ -48,6 +51,7 @@ interface LobbyViewProps {
   onUpdateRoomSettings?: (settings: {
     gameMode?: GameMode;
     targetPoints?: number;
+    deckCount?: number;
   }) => void;
   onKickPlayer: (targetUserId: string) => void;
   onInviteFriend: (friendId: string, roomCode: string) => void;
@@ -232,6 +236,11 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
   const poolTarget = roomData?.targetPoints ?? 101;
   const activeGameMode: GameMode = roomData?.gameMode ?? "POOL_RUMMY";
   const activeModeSubtitle = formatTableModeSubtitle(activeGameMode, poolTarget);
+  const seatedCount = Math.max(2, lobbyPlayers.length || 2);
+  const activeDeckCount =
+    roomData?.deckCount ??
+    getDeckCountForPlayerCount(roomData?.maxPlayers ?? 6);
+  const minFeasibleDecks = getMinDeckCount(activeGameMode, seatedCount);
 
   const currentPlayer = lobbyPlayers.find((p) => p.userId === user?.id);
   const isHost = Boolean(currentPlayer?.isHost);
@@ -306,6 +315,9 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               <span className="bg-sage/20 text-sage-bright text-[10px] font-bold px-2 py-0.5 rounded-full border border-sage/35">
                 Pool {poolTarget} Points
               </span>
+              <span className="bg-brass/15 text-brass-bright text-[10px] font-bold px-2 py-0.5 rounded-full border border-brass-deep/35">
+                {activeDeckCount} Deck{activeDeckCount === 1 ? "" : "s"}
+              </span>
               {isVideoConnected ? (
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-sage/15 text-sage-bright border-sage/40">
                   ● Live Video Ready
@@ -339,11 +351,12 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               {roomData?.roomName || `Dekko Table ${roomCode}`}
             </h1>
             <p className="text-xs text-ink-muted mt-0.5">
-              Dekko • {activeModeSubtitle} (Eliminated at {poolTarget}+ pts) •{" "}
-              {roomData?.turnTimeLimitSeconds ?? 30}s Turn •{" "}
+              Dekko • {activeModeSubtitle} • {activeDeckCount} Deck
+              {activeDeckCount === 1 ? "" : "s"} •{" "}
               {(roomData?.maxPlayers || 10) <= 2
                 ? "2 Players"
-                : `2–${roomData?.maxPlayers || 10} Players`}
+                : `${roomData?.maxPlayers || 10} Players`}{" "}
+              • {roomData?.turnTimeLimitSeconds ?? 30}s Turn
             </p>
           </div>
 
@@ -482,6 +495,43 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                   }`}
                 >
                   {pts} Points
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted mr-1">
+              Decks:
+            </span>
+            {([1, 2, 3, 4, 5] as const).map((num) => {
+              const selected = activeDeckCount === num;
+              const impossible = num < minFeasibleDecks;
+              const disabled =
+                !isHost || !onUpdateRoomSettings || impossible;
+              return (
+                <button
+                  key={num}
+                  type="button"
+                  disabled={disabled}
+                  title={
+                    impossible
+                      ? `Cannot deal ${seatedCount} seated players — at least ${minFeasibleDecks} deck${minFeasibleDecks > 1 ? "s" : ""} required`
+                      : `${num} standard 53-card deck${num > 1 ? "s" : ""} (${DECK_CARD_COUNTS[num]} cards)`
+                  }
+                  aria-pressed={selected}
+                  onClick={() => onUpdateRoomSettings?.({ deckCount: num })}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition ${
+                    selected
+                      ? "bg-brass text-canvas border-brass shadow"
+                      : impossible
+                      ? "bg-canvas/40 text-ink-muted/50 border-line/60 cursor-not-allowed"
+                      : isHost
+                      ? "bg-canvas/80 text-ink border-line hover:border-brass/50 hover:text-ink"
+                      : "bg-canvas/40 text-ink-muted border-line/60 cursor-default"
+                  }`}
+                >
+                  {num} Deck{num > 1 ? "s" : ""}
                 </button>
               );
             })}

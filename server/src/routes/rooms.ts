@@ -3,7 +3,7 @@ import crypto from "crypto";
 import { Request, Response, Router } from "express";
 import QRCode from "qrcode";
 import { config } from "../config";
-import { autoDeckCount, minimumDeckCount, clampDeckCount } from "../engine/deckScaling";
+import { autoDeckCount, minimumDeckCount, clampDeckCount, isDeckCountFeasible } from "../engine/deckScaling";
 import { prisma, RoomPlayerRecord } from "../db/prisma";
 import { GameMode } from "../engine/types";
 import { AuthenticatedRequest, authMiddleware } from "../middleware/auth";
@@ -80,14 +80,24 @@ export function createRoomsRouter(roomManager?: RoomManager): Router {
         const maxPlayers = Math.max(2, Math.min(10, Math.floor(body.maxPlayers ?? 6) || 6));
         const roundCount = body.roundCount ?? 1;
         const entryPoints = body.entryPoints ?? 80;
-        // Deck count: host choice wins but is clamped to 1-5 and lifted to the
-        // mode-aware safety floor (ceil((seats * handSize + 15) / 53)) so the deal
-        // can never run short. Auto default: 2P->1 / 3-4P->2 / 5-6P->3 / 7-8P->4 / 9-10P->5.
+        // Deck count: a host-pinned count is respected exactly as long as the deal
+        // is mathematically possible (seats * handSize + 2 table cards <= decks * 53).
+        // Only an impossible pick is rejected (HTTP 400). With no pinned count the
+        // capacity auto-default is used (2P->1 / 3-4P->2 / 5-6P->3 / 7-8P->4 / 9-10P->5).
         const cardsPerPlayer = gameMode === "LEAST_COUNT" ? 7 : 13;
-        const safeFloor = minimumDeckCount(maxPlayers, cardsPerPlayer);
-        let deckCount = body.deckCount ?? Math.max(autoDeckCount(maxPlayers), safeFloor);
-        deckCount = clampDeckCount(deckCount);
-        if (deckCount < safeFloor) deckCount = safeFloor;
+        const minFeasible = minimumDeckCount(maxPlayers, cardsPerPlayer);
+        let deckCount: number;
+        if (body.deckCount !== undefined) {
+          deckCount = clampDeckCount(body.deckCount);
+          if (!isDeckCountFeasible(deckCount, maxPlayers, cardsPerPlayer)) {
+            res.status(400).json({
+              error: `${deckCount} deck${deckCount === 1 ? "" : "s"} cannot deal ${maxPlayers} players (${cardsPerPlayer} cards each + 2 table cards). Minimum ${minFeasible} deck${minFeasible === 1 ? "" : "s"} required.`,
+            });
+            return;
+          }
+        } else {
+          deckCount = Math.max(autoDeckCount(maxPlayers), minFeasible);
+        }
 
         let roomCode = generateRoomCode();
         // Ensure uniqueness
@@ -226,12 +236,16 @@ export function createRoomsRouter(roomManager?: RoomManager): Router {
       const turnTimeLimitSeconds = roomManager
         ? roomManager.getRoomTurnTimeLimit(room.roomCode)
         : 30;
+      const deckCount = roomManager
+        ? roomManager.getRoomDeckCount(room.roomCode)
+        : undefined;
 
       res.json({
         room: {
           id: room.id,
           roomCode: room.roomCode,
           roomName: room.roomName,
+          deckCount,
           maxPlayers: room.maxPlayers,
           roundCount: room.roundCount,
           targetPoints: room.targetPoints ?? 101,

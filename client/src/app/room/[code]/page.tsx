@@ -116,6 +116,8 @@ export default function RoomPage() {
               ...prev,
               gameMode: roomSettingsOverride.gameMode,
               targetPoints: roomSettingsOverride.targetPoints,
+              deckCount:
+                roomSettingsOverride.deckCount ?? prev.deckCount,
             }
           : prev
       );

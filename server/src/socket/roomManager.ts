@@ -4,6 +4,7 @@ import { Server, Socket } from "socket.io";
 import { prisma } from "../db/prisma";
 import { Game } from "../engine/Game";
 import { LeastCountGame } from "../engine/LeastCountGame";
+import { isDeckCountFeasible, minimumDeckCount } from "../engine/deckScaling";
 import { Card, GameMode, PublicGameState } from "../engine/types";
 import { AuthTokenPayload } from "../routes/auth";
 import {
@@ -938,7 +939,7 @@ export class RoomManager {
         existingGame.status !== "GAME_OVER"
       ) {
         socket.emit("ERROR", {
-          message: "Cannot change mode or pool target while a game is in progress",
+          message: "Cannot change table settings while a game is in progress",
         });
         return;
       }
@@ -959,18 +960,47 @@ export class RoomManager {
             ? 101
             : room.targetPoints ?? 101;
 
-        await prisma.room.update({
-          where: { roomCode },
-          data: {
-            gameMode: nextGameMode,
-            targetPoints: nextTargetPoints,
-          },
-        });
+        // Deck feasibility: a pinned count is honored exactly, but only when the
+        // deal is mathematically possible for the CURRENT seated count and hand size.
+        const seatedCount = Math.max(2, playersMap?.size ?? 2);
+        const cardsPerPlayer = nextGameMode === "LEAST_COUNT" ? 7 : 13;
+        const minFeasible = minimumDeckCount(seatedCount, cardsPerPlayer);
+        const effectiveDeckCount =
+          parsed.data.deckCount ?? this.getRoomDeckCount(roomCode);
+        if (
+          effectiveDeckCount !== undefined &&
+          !isDeckCountFeasible(effectiveDeckCount, seatedCount, cardsPerPlayer)
+        ) {
+          socket.emit("ERROR", {
+            message: `${effectiveDeckCount} deck${effectiveDeckCount === 1 ? "" : "s"} cannot deal ${seatedCount} players (${cardsPerPlayer} cards each + 2 table cards). Minimum ${minFeasible} deck${minFeasible === 1 ? "" : "s"} required.`,
+          });
+          return;
+        }
+
+        // If only deckCount changed, persist nothing to the DB (deckCount is in-memory
+        // like the turn timer); otherwise persist mode/target as usual.
+        if (
+          parsed.data.gameMode !== undefined ||
+          parsed.data.targetPoints !== undefined
+        ) {
+          await prisma.room.update({
+            where: { roomCode },
+            data: {
+              gameMode: nextGameMode,
+              targetPoints: nextTargetPoints,
+            },
+          });
+        }
+
+        if (parsed.data.deckCount !== undefined) {
+          this.setRoomDeckCount(roomCode, parsed.data.deckCount);
+        }
 
         this.io.to(`room_${roomCode}`).emit("ROOM_SETTINGS_UPDATE", {
           roomCode,
           gameMode: nextGameMode,
           targetPoints: nextTargetPoints,
+          deckCount: this.getRoomDeckCount(roomCode),
         });
       } catch (err: unknown) {
         console.error("UPDATE_ROOM_SETTINGS error:", err);
@@ -1021,6 +1051,32 @@ export class RoomManager {
       if (activePlayers.length < 2) {
         socket.emit("ERROR", { message: "At least 2 players are required to start" });
         return;
+      }
+
+      // Deck feasibility pre-check against the CURRENT seated count & hand size —
+      // a pinned count is respected exactly, but never beyond what the shoe can deal.
+      // Best-effort: if the room lookup itself fails we let the engine enforce the
+      // same invariant (and its error is surfaced to the host below).
+      try {
+        const roomForCheck = await prisma.room.findUnique({
+          where: { roomCode },
+          select: { gameMode: true },
+        });
+        const seatedCount = activePlayers.length;
+        const handSizeForCheck =
+          normalizeGameMode(roomForCheck?.gameMode) === "LEAST_COUNT" ? 7 : 13;
+        const pinnedDecks = this.getRoomDeckCount(roomCode);
+        if (
+          pinnedDecks !== undefined &&
+          !isDeckCountFeasible(pinnedDecks, seatedCount, handSizeForCheck)
+        ) {
+          socket.emit("ERROR", {
+            message: `${pinnedDecks} deck${pinnedDecks === 1 ? "" : "s"} cannot deal ${seatedCount} players (${handSizeForCheck} cards each + 2 table cards). Minimum ${minimumDeckCount(seatedCount, handSizeForCheck)} deck${minimumDeckCount(seatedCount, handSizeForCheck) === 1 ? "" : "s"} required — the host can change decks in the lobby.`,
+          });
+          return;
+        }
+      } catch (checkErr) {
+        console.error("START_GAME: deck feasibility pre-check failed:", checkErr);
       }
 
       // Check all players ready

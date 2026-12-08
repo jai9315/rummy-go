@@ -136,12 +136,18 @@ export function useSocket(roomCode?: string, options?: UseSocketOptions) {
 
     socket.on(
       "ROOM_SETTINGS_UPDATE",
-      (data: { roomCode: string; gameMode: GameMode; targetPoints: number }) => {
+      (data: {
+        roomCode: string;
+        gameMode: GameMode;
+        targetPoints: number;
+        deckCount?: number;
+      }) => {
         if (data && data.roomCode) {
           setRoomSettingsOverride({
             roomCode: data.roomCode.toUpperCase(),
             gameMode: data.gameMode,
             targetPoints: data.targetPoints,
+            deckCount: data.deckCount,
           });
         }
       }
@@ -347,7 +353,7 @@ export function useSocket(roomCode?: string, options?: UseSocketOptions) {
   }, []);
 
   const updateRoomSettings = useCallback(
-    (settings: { gameMode?: GameMode; targetPoints?: number }) => {
+    (settings: { gameMode?: GameMode; targetPoints?: number; deckCount?: number }) => {
       socketRef.current?.emit("UPDATE_ROOM_SETTINGS", settings);
     },
     []
