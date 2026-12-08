@@ -80,6 +80,7 @@ import {
   PublicGameState,
   Suit,
 } from "@/types";
+import { clockwiseOpponentOrder, sliceRing } from "@/lib/seatRing";
 
 interface TableProps {
   roomCode: string;
@@ -179,42 +180,9 @@ const FELT_THEMES: Array<{
   },
 ];
 
-/**
- * Arranges up to 9 opponents clockwise into the Dekko Dynamic Video Ring:
- * - 2P (1 opp): 1 centered top tile
- * - 3P (2 opps): 2 side-by-side top tiles
- * - 4P (3 opps): 3 balanced top tiles
- * - 5P (4 opps): left flank + 2 top tiles + right flank
- * - 6P (5 opps): left flank + 3 top tiles + right flank
- * - 7P (6 opps): 2 left + 2 top + 2 right (micro tiles)
- * - 8P (7 opps): 2 left + 3 top + 2 right (micro tiles)
- * - 9P (8 opps): 2 left + 4 top + 2 right (micro tiles)
- * - 10P (9 opps): 2 left + 5 top + 2 right (micro tiles)
- */
-function arrangeOpponentsForRing(opponents: PlayerPublicInfo[]): {
-  top: PlayerPublicInfo[];
-  left: PlayerPublicInfo[];
-  right: PlayerPublicInfo[];
-} {
-  const list = opponents.slice(0, 9);
-  const n = list.length;
-  if (n <= 3) {
-    return { top: list, left: [], right: [] };
-  }
-  if (n === 4) {
-    return { left: [list[0]], top: [list[1], list[2]], right: [list[3]] };
-  }
-  if (n === 5) {
-    return { left: [list[0]], top: [list[1], list[2], list[3]], right: [list[4]] };
-  }
-  // 6-9 opponents (7-10 players): 2 flanks each side + centered 2-5 top tiles
-  const topCount = n - 4;
-  return {
-    left: [list[0], list[1]],
-    top: list.slice(2, 2 + topCount),
-    right: list.slice(2 + topCount),
-  };
-}
+// NOTE: arrangeOpponentsForRing logic lives in @/lib/seatRing (pure, unit-tested).
+// Opponents are always mapped strictly clockwise from the local player:
+// Left column (bottom → top) → Top row (left → right) → Right column (top → bottom).
 
 function getMeldBadgeLabel(type: MeldType): {
   label: string;
@@ -303,6 +271,8 @@ interface TableStageProps {
   winnerPlayer?: PlayerPublicInfo;
   activeShowOpponents: PlayerPublicInfo[];
   submittedIds: Set<string>;
+  /** Compact pill rendered inside the felt (never over the top opponent tiles) when the local player is eliminated/sitting out. */
+  spectatorNotice?: string | null;
   onDrawWithSound: (source: "CLOSED" | "DISCARD") => void;
   onDiscardWithSound: (cardId: string) => void;
   onDiscardCardsWithSound?: (cardIds: string[]) => void;
@@ -421,6 +391,7 @@ const TableStage: React.FC<TableStageProps> = ({
   winnerPlayer,
   activeShowOpponents,
   submittedIds,
+  spectatorNotice,
   onDrawWithSound,
   onDiscardWithSound,
   onDiscardCardsWithSound,
@@ -734,14 +705,15 @@ const TableStage: React.FC<TableStageProps> = ({
     );
     const selfIdx = sorted.findIndex((p) => p.id === currentUserId);
     const self = selfIdx >= 0 ? sorted[selfIdx] : undefined;
+    // Strict clockwise turn order starting from the seat after the local player.
     const rotatedOpponents =
       selfIdx >= 0
-        ? [...sorted.slice(selfIdx + 1), ...sorted.slice(0, selfIdx)]
+        ? clockwiseOpponentOrder(sorted, selfIdx)
         : sorted.filter((p) => p.id !== currentUserId);
 
     return {
       selfPlayer: self,
-      ringOpponents: arrangeOpponentsForRing(rotatedOpponents),
+      ringOpponents: sliceRing(rotatedOpponents),
     };
   }, [gameState, currentUserId]);
 
@@ -918,6 +890,16 @@ const TableStage: React.FC<TableStageProps> = ({
               <div className="t-felt rummy-felt w-full h-full rounded-[58px] sm:rounded-[120px] mobile-landscape:rounded-[40px] flex flex-col items-center justify-center overflow-hidden px-3 sm:px-8 py-1.5 sm:py-2 mobile-landscape:py-1 relative">
                 {/* Gold Inner Decorative Ring */}
                 <div className="rummy-felt-inner-ring" />
+
+                {/* Eliminated / Sitting-Out compact pill — inside the felt so it never overlaps the top opponent tiles */}
+                {spectatorNotice && (
+                  <div
+                    role="status"
+                    className="pointer-events-none absolute top-1 sm:top-1.5 left-1/2 -translate-x-1/2 z-30 max-w-[94%] truncate px-2.5 py-0.5 sm:py-1 rounded-full bg-canvas/90 border border-clay/50 text-clay-bright text-[9px] sm:text-[11px] font-bold shadow whitespace-nowrap"
+                  >
+                    {spectatorNotice}
+                  </div>
+                )}
 
                 {/* Faint Luxury Serif Dekko Watermark */}
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center opacity-[0.07] select-none">
@@ -1971,6 +1953,16 @@ export const Table: React.FC<TableProps> = ({
     targetPoints
   );
   const isLeastCountMode = gameState?.gameMode === "LEAST_COUNT";
+  const spectatorNotice =
+    gameState?.status === "PLAYING" &&
+    currentPlayerInfo &&
+    (currentPlayerInfo.isEliminated ||
+      currentPlayerInfo.hasDropped ||
+      currentPlayerInfo.canPlayCurrentRound === false)
+      ? currentPlayerInfo.isEliminated
+        ? `Eliminated (${currentPlayerInfo.score}/${targetPoints} pts). Spectating live table.`
+        : "Sitting out this round. You will automatically rejoin next round."
+      : null;
   const stageElement = (
     <TableStage
       turnProgress={turnProgress}
@@ -1986,6 +1978,7 @@ export const Table: React.FC<TableProps> = ({
       winnerPlayer={winnerPlayer}
       activeShowOpponents={activeShowOpponents}
       submittedIds={submittedIds}
+      spectatorNotice={spectatorNotice}
       onDrawWithSound={handleDrawWithSound}
       onDiscardWithSound={handleDiscardWithSound}
       onDiscardCardsWithSound={handleDiscardCardsWithSound}
@@ -2046,24 +2039,7 @@ export const Table: React.FC<TableProps> = ({
         </div>
       )}
 
-      {/* Eliminated / Mid-Round Reconnected Spectator Banner */}
-      {gameState?.status === "PLAYING" &&
-        currentPlayerInfo &&
-        (currentPlayerInfo.isEliminated ||
-          currentPlayerInfo.hasDropped ||
-          currentPlayerInfo.canPlayCurrentRound === false) && (
-          <div
-            className={`pointer-events-none fixed ${
-              isMobileGameplay
-                ? "top-9"
-                : "top-[74px] sm:top-[82px] mobile-landscape:top-9"
-            } left-1/2 -translate-x-1/2 z-40 px-3 py-1 rounded-full bg-canvas/90 border border-clay/50 text-clay-bright text-[10px] sm:text-xs font-bold shadow-lg whitespace-nowrap`}
-          >
-            {currentPlayerInfo.isEliminated
-              ? `Eliminated (${currentPlayerInfo.score}/${targetPoints} pts). Spectating live table.`
-              : "Sitting out this round. You will automatically rejoin next round."}
-          </div>
-        )}
+      {/* Eliminated / Mid-Round Reconnected Spectator pill is rendered inside the felt via TableStage's spectatorNotice prop */}
 
       {/* Error Toast */}
       {error && (

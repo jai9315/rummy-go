@@ -136,6 +136,8 @@ export interface PlayerRanking {
 }
 
 export interface PublicGameState {
+  /** Monotonic per-game broadcast counter; strictly increases on every state emission. */
+  stateVersion?: number;
   gameId: string;
   roomId: string;
   roomCode: string;

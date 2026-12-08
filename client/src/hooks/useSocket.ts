@@ -73,6 +73,22 @@ export function useSocket(roomCode?: string, options?: UseSocketOptions) {
     setActiveSocket(socket);
     joinedRoomRef.current = null;
 
+    const requestStateSync = () => {
+      if (socket.connected) {
+        socket.emit("REQUEST_STATE_SYNC");
+      }
+    };
+    // Mobile tab resume: returning to a background tab (screen lock, app switch)
+    // pulls the authoritative GAME_STATE + private hand without a manual refresh.
+    const handleVisibilityChange = () => {
+      if (
+        typeof document !== "undefined" &&
+        document.visibilityState === "visible"
+      ) {
+        requestStateSync();
+      }
+    };
+
     socket.on("connect", () => {
       if (roomCode && autoJoinRef.current) {
         const normalized = roomCode.toUpperCase();
@@ -82,7 +98,12 @@ export function useSocket(roomCode?: string, options?: UseSocketOptions) {
           password: passwordRef.current,
         });
       }
+      // Safety net alongside JOIN_ROOM's own state push: ask for a fresh snapshot.
+      requestStateSync();
     });
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+    }
 
     socket.on("GAME_STATE_UPDATE", (state: PublicGameState) => {
       setGameState(state);
@@ -211,6 +232,9 @@ export function useSocket(roomCode?: string, options?: UseSocketOptions) {
       if (errorTimerRef.current) {
         clearTimeout(errorTimerRef.current);
         errorTimerRef.current = null;
+      }
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", handleVisibilityChange);
       }
       if (getActiveSocket() === socket) {
         setActiveSocket(null);

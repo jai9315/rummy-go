@@ -151,10 +151,10 @@ body {
 
 /* 5 Players (2 top + 2 flanking left/right opponents) */
 [data-players="5"] {
-  --tw: clamp(130px, 18vw, 252px);
-  --th: clamp(90px, 15.8vh, 156px);
-  --lw: clamp(126px, 13.6vw, 190px);
-  --lh: clamp(78px, 11.4vh, 118px);
+  --tw: clamp(166px, 23vw, 322px);
+  --th: clamp(115px, 20.2vh, 199px);
+  --lw: clamp(141px, 15.2vw, 213px);
+  --lh: clamp(87px, 12.7vh, 131px);
   --pw: clamp(54px, 4.7vw, 72px);
   --cw: clamp(44px, 4vw, 58px);
   --ch: clamp(65px, 5.8vw, 85px);
@@ -162,10 +162,10 @@ body {
 
 /* 6 Players (3 top + 2 flanking left/right opponents) */
 [data-players="6"] {
-  --tw: clamp(112px, 15vw, 212px);
-  --th: clamp(80px, 14vh, 136px);
-  --lw: clamp(116px, 12.6vw, 176px);
-  --lh: clamp(74px, 10.8vh, 112px);
+  --tw: clamp(143px, 19.2vw, 271px);
+  --th: clamp(103px, 17.9vh, 174px);
+  --lw: clamp(130px, 14vw, 197px);
+  --lh: clamp(83px, 12vh, 125px);
   --pw: clamp(52px, 4.5vw, 68px);
   --cw: clamp(44px, 3.8vw, 56px);
   --ch: clamp(64px, 5.6vw, 82px);
@@ -173,10 +173,10 @@ body {
 
 /* 7 Players (2 top + 2 left + 2 right, micro tiles) */
 [data-players="7"] {
-  --tw: clamp(88px, 11.5vw, 152px);
-  --th: clamp(66px, 12.5vh, 110px);
-  --lw: clamp(96px, 11.5vw, 148px);
-  --lh: clamp(60px, 9.6vh, 96px);
+  --tw: clamp(113px, 14.7vw, 194px);
+  --th: clamp(85px, 16vh, 141px);
+  --lw: clamp(108px, 12.8vw, 166px);
+  --lh: clamp(67px, 10.7vh, 107px);
   --pw: clamp(44px, 4vw, 58px);
   --cw: clamp(38px, 3.3vw, 50px);
   --ch: clamp(56px, 4.9vw, 72px);
@@ -184,10 +184,10 @@ body {
 
 /* 8 Players (3 top + 2 left + 2 right, micro tiles) */
 [data-players="8"] {
-  --tw: clamp(78px, 10vw, 132px);
-  --th: clamp(60px, 11.5vh, 100px);
-  --lw: clamp(88px, 10.8vw, 136px);
-  --lh: clamp(56px, 8.8vh, 88px);
+  --tw: clamp(100px, 12.8vw, 168px);
+  --th: clamp(77px, 14.7vh, 128px);
+  --lw: clamp(99px, 12vw, 152px);
+  --lh: clamp(62px, 9.8vh, 98px);
   --pw: clamp(40px, 3.7vw, 54px);
   --cw: clamp(35px, 3vw, 46px);
   --ch: clamp(52px, 4.5vw, 66px);
@@ -195,10 +195,10 @@ body {
 
 /* 9 Players (4 top + 2 left + 2 right, micro tiles) */
 [data-players="9"] {
-  --tw: clamp(68px, 8.8vw, 114px);
-  --th: clamp(54px, 10.5vh, 90px);
-  --lw: clamp(80px, 10vw, 124px);
-  --lh: clamp(52px, 8vh, 80px);
+  --tw: clamp(88px, 11.2vw, 146px);
+  --th: clamp(70px, 13.4vh, 115px);
+  --lw: clamp(90px, 11.2vw, 139px);
+  --lh: clamp(58px, 9vh, 90px);
   --pw: clamp(37px, 3.4vw, 48px);
   --cw: clamp(32px, 2.8vw, 42px);
   --ch: clamp(47px, 4.1vw, 60px);
@@ -206,10 +206,10 @@ body {
 
 /* 10 Players (5 top + 2 left + 2 right, micro tiles) */
 [data-players="10"] {
-  --tw: clamp(60px, 7.8vw, 98px);
-  --th: clamp(50px, 9.5vh, 80px);
-  --lw: clamp(74px, 9.2vw, 114px);
-  --lh: clamp(48px, 7.4vh, 72px);
+  --tw: clamp(77px, 10vw, 125px);
+  --th: clamp(64px, 12.2vh, 102px);
+  --lw: clamp(83px, 10.3vw, 128px);
+  --lh: clamp(54px, 8.3vh, 81px);
   --pw: clamp(34px, 3.1vw, 44px);
   --cw: clamp(29px, 2.5vw, 38px);
   --ch: clamp(43px, 3.8vw, 54px);
@@ -251,55 +251,55 @@ body.compact,
     --ch: clamp(61px, 7.6vw, 78px);
   }
   [data-players="5"] {
-    --tw: clamp(102px, 21vw, 176px);
-    --th: clamp(72px, 13.5vh, 112px);
-    --lw: clamp(98px, 20vw, 144px);
-    --lh: clamp(58px, 9vh, 84px);
+    --tw: clamp(131px, 26.9vw, 225px);
+    --th: clamp(92px, 17.3vh, 143px);
+    --lw: clamp(110px, 22.4vw, 161px);
+    --lh: clamp(64px, 10vh, 94px);
     --pw: clamp(48px, 6vw, 60px);
     --cw: clamp(41px, 5vw, 52px);
     --ch: clamp(60px, 7.3vw, 76px);
   }
   [data-players="6"] {
-    --tw: clamp(92px, 18.5vw, 156px);
-    --th: clamp(66px, 12.5vh, 104px);
-    --lw: clamp(94px, 19vw, 138px);
-    --lh: clamp(56px, 8.8vh, 80px);
+    --tw: clamp(118px, 23.7vw, 200px);
+    --th: clamp(84px, 16vh, 133px);
+    --lw: clamp(105px, 21.3vw, 155px);
+    --lh: clamp(62px, 9.8vh, 90px);
     --pw: clamp(46px, 5.8vw, 58px);
     --cw: clamp(40px, 4.8vw, 50px);
     --ch: clamp(58px, 7vw, 74px);
   }
   [data-players="7"] {
-    --tw: clamp(72px, 13.5vw, 112px);
-    --th: clamp(56px, 10.5vh, 84px);
-    --lw: clamp(78px, 16vw, 112px);
-    --lh: clamp(48px, 7.6vh, 64px);
+    --tw: clamp(92px, 17.3vw, 143px);
+    --th: clamp(71px, 13.4vh, 107px);
+    --lw: clamp(87px, 17.9vw, 125px);
+    --lh: clamp(53px, 8.5vh, 71px);
     --pw: clamp(40px, 5vw, 50px);
     --cw: clamp(35px, 4.2vw, 44px);
     --ch: clamp(50px, 6.1vw, 62px);
   }
   [data-players="8"] {
-    --tw: clamp(64px, 11.5vw, 98px);
-    --th: clamp(52px, 9.5vh, 76px);
-    --lw: clamp(70px, 14vw, 100px);
-    --lh: clamp(44px, 7vh, 58px);
+    --tw: clamp(82px, 14.7vw, 125px);
+    --th: clamp(66px, 12.2vh, 97px);
+    --lw: clamp(78px, 15.7vw, 112px);
+    --lh: clamp(49px, 7.8vh, 65px);
     --pw: clamp(36px, 4.5vw, 46px);
     --cw: clamp(32px, 3.8vw, 40px);
     --ch: clamp(46px, 5.6vw, 56px);
   }
   [data-players="9"] {
-    --tw: clamp(56px, 9.5vw, 86px);
-    --th: clamp(48px, 8.8vh, 68px);
-    --lw: clamp(62px, 12vw, 88px);
-    --lh: clamp(40px, 6.4vh, 52px);
+    --tw: clamp(72px, 12.2vw, 110px);
+    --th: clamp(61px, 11.3vh, 86px);
+    --lw: clamp(69px, 13.4vw, 99px);
+    --lh: clamp(45px, 7.1vh, 58px);
     --pw: clamp(33px, 4vw, 42px);
     --cw: clamp(29px, 3.3vw, 36px);
     --ch: clamp(42px, 5vw, 50px);
   }
   [data-players="10"] {
-    --tw: clamp(50px, 8vw, 74px);
-    --th: clamp(44px, 8vh, 60px);
-    --lw: clamp(54px, 10vw, 78px);
-    --lh: clamp(36px, 5.8vh, 48px);
+    --tw: clamp(64px, 10.2vw, 95px);
+    --th: clamp(56px, 10.2vh, 77px);
+    --lw: clamp(60px, 11.2vw, 87px);
+    --lh: clamp(40px, 6.5vh, 54px);
     --pw: clamp(30px, 3.6vw, 38px);
     --cw: clamp(26px, 3vw, 32px);
     --ch: clamp(38px, 4.4vw, 45px);
@@ -336,55 +336,55 @@ body.compact,
     --ch: clamp(52px, 6.6vw, 62px);
   }
   [data-players="5"] {
-    --tw: clamp(92px, 14.5vw, 136px);
-    --th: clamp(46px, 13vh, 60px);
-    --lw: clamp(76px, 11.5vw, 104px);
-    --lh: clamp(42px, 11vh, 50px);
+    --tw: clamp(118px, 18.6vw, 174px);
+    --th: clamp(59px, 16.6vh, 77px);
+    --lw: clamp(85px, 12.9vw, 116px);
+    --lh: clamp(47px, 12.3vh, 56px);
     --pw: clamp(38px, 4.8vw, 46px);
     --cw: clamp(36px, 4.5vw, 43px);
     --ch: clamp(51px, 6.5vw, 61px);
   }
   [data-players="6"] {
-    --tw: clamp(84px, 13vw, 124px);
-    --th: clamp(44px, 12.5vh, 56px);
-    --lw: clamp(74px, 11vw, 100px);
-    --lh: clamp(40px, 10.5vh, 48px);
+    --tw: clamp(108px, 16.6vw, 159px);
+    --th: clamp(56px, 16vh, 72px);
+    --lw: clamp(83px, 12.3vw, 112px);
+    --lh: clamp(45px, 11.8vh, 54px);
     --pw: clamp(38px, 4.6vw, 46px);
     --cw: clamp(35px, 4.4vw, 42px);
     --ch: clamp(50px, 6.4vw, 60px);
   }
   [data-players="7"] {
-    --tw: clamp(64px, 10vw, 92px);
-    --th: clamp(38px, 11vh, 48px);
-    --lw: clamp(64px, 9.5vw, 88px);
-    --lh: clamp(36px, 9.5vh, 44px);
+    --tw: clamp(82px, 12.8vw, 118px);
+    --th: clamp(48px, 14vh, 61px);
+    --lw: clamp(72px, 10.6vw, 99px);
+    --lh: clamp(40px, 10.6vh, 49px);
     --pw: clamp(34px, 4vw, 40px);
     --cw: clamp(31px, 4vw, 37px);
     --ch: clamp(44px, 5.7vw, 52px);
   }
   [data-players="8"] {
-    --tw: clamp(56px, 8.5vw, 78px);
-    --th: clamp(36px, 10vh, 44px);
-    --lw: clamp(56px, 8.5vw, 78px);
-    --lh: clamp(33px, 9vh, 40px);
+    --tw: clamp(72px, 10.9vw, 100px);
+    --th: clamp(46px, 12.8vh, 56px);
+    --lw: clamp(63px, 9.5vw, 87px);
+    --lh: clamp(37px, 10vh, 45px);
     --pw: clamp(31px, 3.6vw, 36px);
     --cw: clamp(28px, 3.5vw, 34px);
     --ch: clamp(40px, 5.2vw, 47px);
   }
   [data-players="9"] {
-    --tw: clamp(48px, 7vw, 66px);
-    --th: clamp(34px, 9vh, 40px);
-    --lw: clamp(50px, 7.5vw, 70px);
-    --lh: clamp(30px, 8vh, 37px);
+    --tw: clamp(61px, 9vw, 85px);
+    --th: clamp(43px, 11.5vh, 51px);
+    --lw: clamp(56px, 8.4vw, 78px);
+    --lh: clamp(34px, 9vh, 41px);
     --pw: clamp(28px, 3.2vw, 33px);
     --cw: clamp(26px, 3vw, 31px);
     --ch: clamp(36px, 4.7vw, 42px);
   }
   [data-players="10"] {
-    --tw: clamp(42px, 5.8vw, 56px);
-    --th: clamp(32px, 8.5vh, 36px);
-    --lw: clamp(44px, 6.5vw, 62px);
-    --lh: clamp(27px, 7.2vh, 34px);
+    --tw: clamp(54px, 7.4vw, 72px);
+    --th: clamp(41px, 10.9vh, 46px);
+    --lw: clamp(49px, 7.3vw, 69px);
+    --lh: clamp(30px, 8vh, 38px);
     --pw: clamp(26px, 2.9vw, 30px);
     --cw: clamp(23px, 2.6vw, 28px);
     --ch: clamp(32px, 4.2vw, 38px);
@@ -438,6 +438,49 @@ body.compact,
   justify-content: center;
   gap: clamp(6px, 1.4vh, 14px);
   z-index: 20;
+}
+
+/* 6-10 players: the video ring hugs the felt instead of floating in dead space */
+[data-players="6"] #arena,
+[data-players="7"] #arena,
+[data-players="8"] #arena,
+[data-players="9"] #arena,
+[data-players="10"] #arena {
+  gap: clamp(2px, 0.6vh, 8px) clamp(2px, 0.5vw, 10px);
+  padding: clamp(2px, 0.4vh, 6px) clamp(3px, 0.6vw, 12px);
+}
+[data-players="6"] #topRow,
+[data-players="7"] #topRow,
+[data-players="8"] #topRow,
+[data-players="9"] #topRow,
+[data-players="10"] #topRow {
+  gap: clamp(4px, 0.8vw, 10px);
+}
+[data-players="6"] #tableWrap .t-outer,
+[data-players="7"] #tableWrap .t-outer,
+[data-players="8"] #tableWrap .t-outer,
+[data-players="9"] #tableWrap .t-outer,
+[data-players="10"] #tableWrap .t-outer {
+  max-width: 990px;
+  max-height: 460px;
+  padding: 3px;
+}
+[data-players="6"] #tableWrap .t-rail,
+[data-players="7"] #tableWrap .t-rail,
+[data-players="8"] #tableWrap .t-rail,
+[data-players="9"] #tableWrap .t-rail,
+[data-players="10"] #tableWrap .t-rail {
+  padding: 2px;
+}
+[data-players="6"] #tableWrap .t-felt,
+[data-players="7"] #tableWrap .t-felt,
+[data-players="8"] #tableWrap .t-felt,
+[data-players="9"] #tableWrap .t-felt,
+[data-players="10"] #tableWrap .t-felt {
+  padding-left: 6px;
+  padding-right: 6px;
+  padding-top: 2px;
+  padding-bottom: 2px;
 }
 
 #tableWrap {
@@ -637,19 +680,18 @@ body.compact,
   animation: moveFeedIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Micro internals for 7-10 player tables: keep avatar and badges inside ~60-150px tiles */
-[data-players="7"] .tile-avatar,
-[data-players="8"] .tile-avatar {
+/* Micro internals for 8-10 player tables: keep avatar and badges inside compact tiles */
+[data-players="8"] .tile-avatar,
+[data-players="9"] .tile-avatar,
+[data-players="10"] .tile-avatar {
   width: 1.75rem;
   height: 1.75rem;
 }
-[data-players="9"] .tile-avatar,
 [data-players="10"] .tile-avatar {
   width: 1.5rem;
   height: 1.5rem;
   border-width: 1px;
 }
-[data-players="9"] .tile-initials,
 [data-players="10"] .tile-initials {
   font-size: 10px;
 }
@@ -659,7 +701,7 @@ body.compact,
 [data-players="9"] .tile-badges-tr,
 [data-players="10"] .tile-badges-tl,
 [data-players="10"] .tile-badges-tr {
-  transform: scale(0.78);
+  transform: scale(0.85);
 }
 [data-players="8"] .tile-badges-tl,
 [data-players="9"] .tile-badges-tl,
@@ -677,8 +719,8 @@ body.compact,
 [data-players="8"] .tile-name-text,
 [data-players="9"] .tile-name-text,
 [data-players="10"] .tile-name-text {
-  font-size: 8px;
-  max-width: 52px;
+  font-size: 9px;
+  max-width: 66px;
 }
 
 /* Floating video-tile name/points text: subtle depth so text reads on any video without an opaque plate */

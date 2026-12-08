@@ -146,6 +146,26 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
           isLobbySynced: prev.isLobbySynced,
         };
       }
+      // Stale-packet guard: within the same round, ignore any GAME_STATE whose
+      // stateVersion is older than the one we already applied (out-of-order socket delivery).
+      const prevState = prev.gameState;
+      if (
+        prevState &&
+        state.stateVersion !== undefined &&
+        prevState.stateVersion !== undefined &&
+        state.roundNumber === prevState.roundNumber &&
+        state.stateVersion < prevState.stateVersion
+      ) {
+        return prev;
+      }
+      const roundChanged =
+        prevState != null && state.roundNumber !== prevState.roundNumber;
+      // A delayed packet from an earlier round is never legitimate either — drop it.
+      if (prevState && state.roundNumber < prevState.roundNumber) {
+        return prev;
+      }
+      const turnChanged =
+        prevState?.currentTurnPlayerId !== state.currentTurnPlayerId;
       // Prune poker face entries for any player who disconnected or left the table
       let nextPokerFaces = prev.pokerFaces;
       const connectedIds = new Set(
@@ -167,6 +187,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         pokerFaces: nextPokerFaces,
         // Clear the Priority Toss payload once Round 1 begins so the overlay unmounts
         priorityToss: state.status === "TOSS" ? prev.priorityToss : null,
+        // Selection is meaningless across a turn hand-off or a new round — never leak it
+        selectedCardIds:
+          roundChanged || turnChanged ? [] : prev.selectedCardIds,
       };
     }),
 
@@ -183,10 +206,6 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({ pendingDrawTargetGroupIndex: groupIndex }),
 
   setPrivateHand: (cards, options) => {
-    const validCardIds = new Set(cards.map((c) => c.id));
-    const prunedSelectedCardIds = get().selectedCardIds.filter((id) =>
-      validCardIds.has(id)
-    );
     const currentState = get();
     const currentGroups = currentState.handGroups;
     const pendingTargetGroup = currentState.pendingDrawTargetGroupIndex;
@@ -227,7 +246,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       set({
         privateHand: orderedPrivateHand,
         handGroups: orderedPrivateHand.length > 0 ? [orderedPrivateHand] : [],
-        selectedCardIds: prunedSelectedCardIds,
+        selectedCardIds: [],
         pendingDrawTargetGroupIndex: null,
         leastCountOrderRoundKey: isLeastCount ? roundKey : null,
       });
@@ -236,7 +255,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
     // Re-map cards preserving existing groups
     const cardMap = new Map(orderedPrivateHand.map((c) => [c.id, c]));
-    const newGroups: Card[][] = [];
+    let newGroups: Card[][] = [];
     const placedIds = new Set<string>();
 
     for (const group of currentGroups) {
@@ -270,10 +289,32 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       }
     }
 
+    // Strict reconciliation check: the groups must contain exactly the incoming
+    // card.id multiset — no missing ids, no duplicates, no length drift. On any
+    // mismatch reset local order directly from myHand instead of rendering ghosts.
+    const incomingIdSet = new Map<string, number>();
+    for (const c of orderedPrivateHand) {
+      incomingIdSet.set(c.id, (incomingIdSet.get(c.id) ?? 0) + 1);
+    }
+    const outgoingIdSet = new Map<string, number>();
+    for (const group of newGroups) {
+      for (const c of group) {
+        outgoingIdSet.set(c.id, (outgoingIdSet.get(c.id) ?? 0) + 1);
+      }
+    }
+    const reconcileMismatch =
+      incomingIdSet.size !== outgoingIdSet.size ||
+      Array.from(incomingIdSet.entries()).some(
+        ([id, count]) => outgoingIdSet.get(id) !== count
+      );
+    if (reconcileMismatch) {
+      newGroups = orderedPrivateHand.length > 0 ? [orderedPrivateHand] : [];
+    }
+
     set({
       privateHand: orderedPrivateHand,
       handGroups: newGroups,
-      selectedCardIds: prunedSelectedCardIds,
+      selectedCardIds: [],
       pendingDrawTargetGroupIndex:
         unplaced.length > 0 ? null : pendingTargetGroup,
       leastCountOrderRoundKey: isLeastCount ? roundKey : null,

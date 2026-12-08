@@ -186,7 +186,9 @@ export const MeldGroupView: React.FC<MeldGroupProps> = ({
               hoveredZone.groupIndex === groupIndex &&
               hoveredZone.cardIndex === cardIdx;
 
-            const cardKey = `${dealBatchKey}-${card.id}`;
+            // Stable identity: the unique card.id is the React key (never array index).
+            // dealBatchKey still drives the per-deal stagger via staggerDelay/isDealingHand.
+            const cardKey = card.id;
             const staggerDelay = isDealingHand
               ? Math.min((dealIndexOffset + cardIdx) * 0.045, 0.65)
               : undefined;

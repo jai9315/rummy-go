@@ -696,9 +696,7 @@ export class LeastCountGame {
 
       this.advanceTurnStep();
       const publicState = this.getPublicState(lastAction);
-      if (this.onStateUpdate) {
-        this.onStateUpdate(publicState);
-      }
+      this.emitStateUpdate(publicState);
       return {
         discardedCards: selectedCards,
         matchedOpenCard: true,
@@ -714,9 +712,7 @@ export class LeastCountGame {
     this.startTurnTimer();
 
     const publicState = this.getPublicState(lastAction);
-    if (this.onStateUpdate) {
-      this.onStateUpdate(publicState);
-    }
+    this.emitStateUpdate(publicState);
     return {
       discardedCards: selectedCards,
       matchedOpenCard: false,
@@ -824,9 +820,7 @@ export class LeastCountGame {
 
     this.advanceTurnStep();
     const publicState = this.getPublicState(lastAction);
-    if (this.onStateUpdate) {
-      this.onStateUpdate(publicState);
-    }
+    this.emitStateUpdate(publicState);
 
     return { drawnCard, publicState };
   }
@@ -1290,6 +1284,7 @@ export class LeastCountGame {
       this.status === "ROUND_END" || this.status === "GAME_OVER";
 
     return {
+      stateVersion: this.stateVersion,
       gameId: this.currentRoundGameId,
       roomId: this.roomId,
       roomCode: this.roomCode,
@@ -1337,10 +1332,23 @@ export class LeastCountGame {
     };
   }
 
-  private broadcastState(lastAction?: PublicGameState["lastAction"]): void {
+  /** Monotonic broadcast counter; every emitted GAME_STATE carries a strictly greater stateVersion. */
+  private stateVersion = 0;
+
+  /**
+   * Advance the monotonic state version and emit the state. Every onStateUpdate
+   * call in this engine flows through here so clients can detect stale packets.
+   */
+  private emitStateUpdate(state: PublicGameState): void {
+    this.stateVersion += 1;
+    state.stateVersion = this.stateVersion;
     if (this.onStateUpdate) {
-      this.onStateUpdate(this.getPublicState(lastAction));
+      this.onStateUpdate(state);
     }
+  }
+
+  private broadcastState(lastAction?: PublicGameState["lastAction"]): void {
+    this.emitStateUpdate(this.getPublicState(lastAction));
   }
 
   private validateTurn(playerId: string, requiredPhase: TurnPhase): void {

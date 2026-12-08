@@ -703,6 +703,30 @@ export class RoomManager {
       }
     });
 
+    // Event: REQUEST_STATE_SYNC
+    // Lightweight pull used by clients after a short reconnect or a mobile tab resume:
+    // pushes the exact authoritative viewer-sanitized GAME_STATE plus the requester's
+    // PRIVATE_HAND_UPDATE so the table never waits for a manual page refresh.
+    socket.on("REQUEST_STATE_SYNC", () => {
+      const session = this.socketSessions.get(socket.id);
+      if (!session) return;
+      const { roomCode, userId } = session;
+      const game = this.activeGames.get(roomCode);
+      if (!game || !game.getPlayer(userId)) return;
+
+      socket.emit(
+        "GAME_STATE_UPDATE",
+        game.getPublicStateForPlayer(userId)
+      );
+      const privateCards = game.getPrivateHandForPlayer(userId);
+      socket.emit("PRIVATE_HAND_UPDATE", {
+        type: "PRIVATE_HAND_UPDATE",
+        playerId: userId,
+        cards: privateCards,
+        timestamp: Date.now(),
+      });
+    });
+
     // Event: LEAVE_ROOM
     socket.on("LEAVE_ROOM", async () => {
       const session = this.socketSessions.get(socket.id);

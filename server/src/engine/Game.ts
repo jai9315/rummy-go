@@ -778,9 +778,7 @@ export class Game {
       timestamp: Date.now(),
     });
 
-    if (this.onStateUpdate) {
-      this.onStateUpdate(publicState);
-    }
+    this.emitStateUpdate(publicState);
 
     return { drawnCard, publicState };
   }
@@ -827,9 +825,7 @@ export class Game {
     // Advance turn to next active player (and broadcast discard before any offline skip/drop)
     this.advanceTurnStep();
     const afterDiscardState = this.getPublicState(lastAction);
-    if (this.onStateUpdate) {
-      this.onStateUpdate(afterDiscardState);
-    }
+    this.emitStateUpdate(afterDiscardState);
 
     // Apply offline turn skip / auto-drop if the new current turn player is disconnected
     this.handleOfflineTurnIfNeeded();
@@ -895,9 +891,7 @@ export class Game {
 
     this.advanceTurnStep();
     const publicState = this.getPublicState(lastAction);
-    if (this.onStateUpdate) {
-      this.onStateUpdate(publicState);
-    }
+    this.emitStateUpdate(publicState);
     this.handleOfflineTurnIfNeeded();
 
     return { penalty, publicState: this.getPublicState(lastAction) };
@@ -1917,6 +1911,7 @@ export class Game {
       : undefined;
 
     return {
+      stateVersion: this.stateVersion,
       gameId: this.currentRoundGameId,
       roomId: this.roomId,
       roomCode: this.roomCode,
@@ -1974,10 +1969,23 @@ export class Game {
     return this.getPublicStateForPlayer(undefined, lastAction);
   }
 
-  private broadcastState(lastAction?: PublicGameState["lastAction"]): void {
+  /** Monotonic broadcast counter; every emitted GAME_STATE carries a strictly greater stateVersion. */
+  private stateVersion = 0;
+
+  /**
+   * Advance the monotonic state version and emit the state. Every onStateUpdate
+   * call in this engine flows through here so clients can detect stale packets.
+   */
+  private emitStateUpdate(state: PublicGameState): void {
+    this.stateVersion += 1;
+    state.stateVersion = this.stateVersion;
     if (this.onStateUpdate) {
-      this.onStateUpdate(this.getPublicState(lastAction));
+      this.onStateUpdate(state);
     }
+  }
+
+  private broadcastState(lastAction?: PublicGameState["lastAction"]): void {
+    this.emitStateUpdate(this.getPublicState(lastAction));
   }
 
   private validateTurn(playerId: string, requiredPhase: TurnPhase): void {
