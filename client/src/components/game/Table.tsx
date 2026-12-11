@@ -717,6 +717,86 @@ const TableStage: React.FC<TableStageProps> = ({
     };
   }, [gameState, currentUserId]);
 
+  const arenaRef = useRef<HTMLElement | null>(null);
+  const topOpponentCount = ringOpponents.top.length;
+  const sideOpponentCount = Math.max(
+    ringOpponents.left.length,
+    ringOpponents.right.length
+  );
+
+  /**
+   * Exact 16:9 layout for every video tile: computes the largest strict 16:9
+   * pixel box that fits the top row / flank columns while reserving space for
+   * the felt, and publishes it as inline custom properties on #arena.
+   */
+  const layoutArena = useCallback(() => {
+    const arena = arenaRef.current;
+    if (!arena) return;
+    const cs = getComputedStyle(arena);
+    const padX =
+      (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    const padY =
+      (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    const gap = parseFloat(cs.gap) || 6;
+    const W = Math.max(260, arena.clientWidth - padX);
+    const H = Math.max(220, arena.clientHeight - padY);
+    const scale = isCompactVideo ? 0.86 : 1;
+
+    const topN = Math.max(1, topOpponentCount);
+    const sideN = sideOpponentCount;
+    const RATIO = 16 / 9;
+
+    // Top row: maximize 16:9 tiles across the full arena width, capped so the
+    // felt keeps room below.
+    const minTableH = sideN > 0 ? Math.max(150, H * 0.56) : Math.max(150, H * 0.44);
+    const maxTopH = Math.max(46, H - gap - minTableH);
+    let topW = (W - gap * (topN - 1)) / topN;
+    let topH = topW / RATIO;
+    if (topH > maxTopH) {
+      topH = maxTopH;
+      topW = topH * RATIO;
+    }
+    topW *= scale;
+    topH *= scale;
+
+    // Flank columns (5P–12P): fill remaining vertical space with exact 16:9 tiles
+    let sideW = 0;
+    let sideH = 0;
+    if (sideN > 0) {
+      const remH = Math.max(120, H - topH - gap);
+      const minTableW =
+        W < 640 ? Math.max(165, W * 0.46) : Math.max(300, W * 0.4);
+      const maxSideW = Math.max(72, (W - 2 * gap - minTableW) / 2);
+
+      sideH = (remH - gap * (sideN - 1)) / sideN;
+      sideW = sideH * RATIO;
+      if (sideW > maxSideW) {
+        sideW = maxSideW;
+        sideH = sideW / RATIO;
+      }
+      sideW *= scale;
+      sideH *= scale;
+    }
+
+    const style = arena.style;
+    style.setProperty("--top-w", `${Math.floor(topW)}px`);
+    style.setProperty("--top-h", `${Math.floor(topH)}px`);
+    style.setProperty("--side-w", `${Math.floor(sideW)}px`);
+    style.setProperty("--side-h", `${Math.floor(sideH)}px`);
+  }, [topOpponentCount, sideOpponentCount, isCompactVideo]);
+
+  useEffect(() => {
+    layoutArena();
+  }, [layoutArena]);
+
+  useEffect(() => {
+    const arena = arenaRef.current;
+    if (!arena || typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(() => layoutArena());
+    ro.observe(arena);
+    return () => ro.disconnect();
+  }, [layoutArena]);
+
   const spotlightPlayer = useMemo(() => {
     if (!spotlightPlayerId || !gameState) return null;
     return gameState.players.find((p) => p.id === spotlightPlayerId) ?? null;
@@ -868,7 +948,7 @@ const TableStage: React.FC<TableStageProps> = ({
       )}
 
       {/* BAND 2: FULL-BLEED ADAPTIVE CSS GRID ARENA (#arena) + DYNAMIC 2P–12P VIDEO RING + OVAL FELT TABLE */}
-      <main id="arena" className="relative">
+      <main id="arena" ref={arenaRef} className="relative">
         {/* TOP OPPONENT ROW (2P: 1 tile; 3P: 2; 4P: 3; 5P: 2; 6P: 3; 7P: 2; 8P: 3; 9P: 4; 10P: 3; 11P: 4; 12P: 5) */}
         {ringOpponents.top.length > 0 && (
           <div id="topRow">

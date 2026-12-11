@@ -155,7 +155,7 @@ export const VideoTile: React.FC<VideoTileProps> = ({
 
   const sizeClass =
     resolvedPlacement === "lobby" || tileScale === "lobby"
-      ? "w-full aspect-[16/10]"
+      ? "w-full aspect-[16/9]"
       : isSelf
       ? "royal-video-self"
       : "royal-video-opp";

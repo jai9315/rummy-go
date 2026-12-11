@@ -25,15 +25,11 @@
   --danger: #B6543E;
   --ok: #4E8A5F;
 
-  /* Default Dynamic Table Sizing Custom Properties (fallback outside data-players) */
-  --tw: clamp(195px, 31vw, 440px);
-  --th: clamp(118px, 21vh, 210px);
-  --lw: clamp(150px, 16.5vw, 232px);
+  /* Default Dynamic Table Sizing Custom Properties (16:9 local tile + cards) */
   --lh: clamp(90px, 13vh, 142px);
   --pw: clamp(60px, 5.4vw, 78px);
   --cw: clamp(46px, 4.2vw, 62px);
   --ch: clamp(68px, 6.1vw, 90px);
-  --compact-scale: 1;
 }
 
 [data-felt-theme="emerald"] {
@@ -113,14 +109,11 @@ body {
 }
 
 /* =========================================================================
-   Dekko Dynamic 2P–12P CSS Custom Properties (--tw, --th, --lw, --lh, --pw, --cw, --ch)
+   Dekko Dynamic 2P–12P CSS Custom Properties (--lh for the 16:9 local tile, --pw, --cw, --ch for cards)
    ========================================================================= */
 
 /* 2 Players (1 centered top opponent + generous local tile & cards) */
 [data-players="2"] {
-  --tw: clamp(230px, 40vw, 560px);
-  --th: clamp(128px, 23vh, 236px);
-  --lw: clamp(156px, 17.5vw, 248px);
   --lh: clamp(94px, 13.5vh, 148px);
   --pw: clamp(64px, 5.6vw, 82px);
   --cw: clamp(48px, 4.4vw, 64px);
@@ -129,9 +122,6 @@ body {
 
 /* 3 Players (2 wide side-by-side top opponents) */
 [data-players="3"] {
-  --tw: clamp(190px, 31vw, 435px);
-  --th: clamp(114px, 20.5vh, 208px);
-  --lw: clamp(148px, 16vw, 228px);
   --lh: clamp(88px, 12.8vh, 138px);
   --pw: clamp(60px, 5.3vw, 78px);
   --cw: clamp(47px, 4.3vw, 62px);
@@ -140,9 +130,6 @@ body {
 
 /* 4 Players (3 balanced top opponents) */
 [data-players="4"] {
-  --tw: clamp(152px, 23.5vw, 336px);
-  --th: clamp(104px, 18.2vh, 184px);
-  --lw: clamp(136px, 14.8vw, 208px);
   --lh: clamp(82px, 12vh, 128px);
   --pw: clamp(58px, 5vw, 75px);
   --cw: clamp(46px, 4.1vw, 60px);
@@ -151,9 +138,6 @@ body {
 
 /* 5 Players (2 top + 2 flanking left/right opponents) */
 [data-players="5"] {
-  --tw: clamp(166px, 23vw, 322px);
-  --th: clamp(115px, 20.2vh, 199px);
-  --lw: clamp(141px, 15.2vw, 213px);
   --lh: clamp(87px, 12.7vh, 131px);
   --pw: clamp(54px, 4.7vw, 72px);
   --cw: clamp(44px, 4vw, 58px);
@@ -162,9 +146,6 @@ body {
 
 /* 6 Players (3 top + 2 flanking left/right opponents) */
 [data-players="6"] {
-  --tw: clamp(143px, 19.2vw, 271px);
-  --th: clamp(103px, 17.9vh, 174px);
-  --lw: clamp(130px, 14vw, 197px);
   --lh: clamp(83px, 12vh, 125px);
   --pw: clamp(52px, 4.5vw, 68px);
   --cw: clamp(44px, 3.8vw, 56px);
@@ -173,9 +154,6 @@ body {
 
 /* 7 Players (2 top + 2 left + 2 right, micro tiles) */
 [data-players="7"] {
-  --tw: clamp(113px, 14.7vw, 194px);
-  --th: clamp(85px, 16vh, 141px);
-  --lw: clamp(108px, 12.8vw, 166px);
   --lh: clamp(67px, 10.7vh, 107px);
   --pw: clamp(44px, 4vw, 58px);
   --cw: clamp(38px, 3.3vw, 50px);
@@ -184,9 +162,6 @@ body {
 
 /* 8 Players (3 top + 2 left + 2 right, micro tiles) */
 [data-players="8"] {
-  --tw: clamp(100px, 12.8vw, 168px);
-  --th: clamp(77px, 14.7vh, 128px);
-  --lw: clamp(99px, 12vw, 152px);
   --lh: clamp(62px, 9.8vh, 98px);
   --pw: clamp(40px, 3.7vw, 54px);
   --cw: clamp(35px, 3vw, 46px);
@@ -195,9 +170,6 @@ body {
 
 /* 9 Players (4 top + 2 left + 2 right, micro tiles) */
 [data-players="9"] {
-  --tw: clamp(88px, 11.2vw, 146px);
-  --th: clamp(70px, 13.4vh, 115px);
-  --lw: clamp(90px, 11.2vw, 139px);
   --lh: clamp(58px, 9vh, 90px);
   --pw: clamp(37px, 3.4vw, 48px);
   --cw: clamp(32px, 2.8vw, 42px);
@@ -206,9 +178,6 @@ body {
 
 /* 10 Players (5 top + 2 left + 2 right, micro tiles) */
 [data-players="10"] {
-  --tw: clamp(77px, 10vw, 125px);
-  --th: clamp(64px, 12.2vh, 102px);
-  --lw: clamp(118px, 13vw, 175px);
   --lh: clamp(74px, 10dvh, 110px);
   --pw: clamp(34px, 3.1vw, 44px);
   --cw: clamp(29px, 2.5vw, 38px);
@@ -217,9 +186,6 @@ body {
 
 /* 11 Players (4 top + 3 left + 3 right, micro tiles) */
 [data-players="11"] {
-  --tw: clamp(72px, 9.2vw, 116px);
-  --th: clamp(62px, 11.8vh, 96px);
-  --lw: clamp(118px, 13vw, 175px);
   --lh: clamp(74px, 10dvh, 110px);
   --pw: clamp(32px, 2.9vw, 42px);
   --cw: clamp(27px, 2.3vw, 36px);
@@ -228,117 +194,75 @@ body {
 
 /* 12 Players (5 top + 3 left + 3 right, micro tiles) */
 [data-players="12"] {
-  --tw: clamp(68px, 8.4vw, 108px);
-  --th: clamp(60px, 11.4vh, 92px);
-  --lw: clamp(118px, 13vw, 175px);
   --lh: clamp(74px, 10dvh, 110px);
   --pw: clamp(30px, 2.7vw, 40px);
   --cw: clamp(25px, 2.1vw, 34px);
   --ch: clamp(39px, 3.3vw, 50px);
 }
 
-/* Compact Video Mode: scales opponent tiles cleanly to 0.86 */
-body.compact,
-[data-compact-video="true"] {
-  --compact-scale: 0.86;
-}
-
 /* Tablet / Smaller Desktop Overrides (< 1024px) */
 @media (max-width: 1023px) {
   [data-players="2"] {
-    --tw: clamp(185px, 46vw, 340px);
-    --th: clamp(96px, 18vh, 154px);
-    --lw: clamp(116px, 24vw, 168px);
     --lh: clamp(64px, 10.5vh, 96px);
     --pw: clamp(54px, 7.2vw, 70px);
     --cw: clamp(44px, 5.6vw, 56px);
     --ch: clamp(64px, 8.1vw, 82px);
   }
   [data-players="3"] {
-    --tw: clamp(150px, 36vw, 270px);
-    --th: clamp(88px, 16.5vh, 140px);
-    --lw: clamp(110px, 22vw, 160px);
     --lh: clamp(62px, 10vh, 92px);
     --pw: clamp(52px, 6.8vw, 66px);
     --cw: clamp(43px, 5.4vw, 55px);
     --ch: clamp(62px, 7.9vw, 80px);
   }
   [data-players="4"] {
-    --tw: clamp(116px, 28vw, 220px);
-    --th: clamp(80px, 15vh, 126px);
-    --lw: clamp(104px, 21vw, 152px);
     --lh: clamp(60px, 9.5vh, 88px);
     --pw: clamp(50px, 6.5vw, 64px);
     --cw: clamp(42px, 5.2vw, 54px);
     --ch: clamp(61px, 7.6vw, 78px);
   }
   [data-players="5"] {
-    --tw: clamp(131px, 26.9vw, 225px);
-    --th: clamp(92px, 17.3vh, 143px);
-    --lw: clamp(110px, 22.4vw, 161px);
     --lh: clamp(64px, 10vh, 94px);
     --pw: clamp(48px, 6vw, 60px);
     --cw: clamp(41px, 5vw, 52px);
     --ch: clamp(60px, 7.3vw, 76px);
   }
   [data-players="6"] {
-    --tw: clamp(118px, 23.7vw, 200px);
-    --th: clamp(84px, 16vh, 133px);
-    --lw: clamp(105px, 21.3vw, 155px);
     --lh: clamp(62px, 9.8vh, 90px);
     --pw: clamp(46px, 5.8vw, 58px);
     --cw: clamp(40px, 4.8vw, 50px);
     --ch: clamp(58px, 7vw, 74px);
   }
   [data-players="7"] {
-    --tw: clamp(92px, 17.3vw, 143px);
-    --th: clamp(71px, 13.4vh, 107px);
-    --lw: clamp(87px, 17.9vw, 125px);
     --lh: clamp(53px, 8.5vh, 71px);
     --pw: clamp(40px, 5vw, 50px);
     --cw: clamp(35px, 4.2vw, 44px);
     --ch: clamp(50px, 6.1vw, 62px);
   }
   [data-players="8"] {
-    --tw: clamp(82px, 14.7vw, 125px);
-    --th: clamp(66px, 12.2vh, 97px);
-    --lw: clamp(78px, 15.7vw, 112px);
     --lh: clamp(49px, 7.8vh, 65px);
     --pw: clamp(36px, 4.5vw, 46px);
     --cw: clamp(32px, 3.8vw, 40px);
     --ch: clamp(46px, 5.6vw, 56px);
   }
   [data-players="9"] {
-    --tw: clamp(72px, 12.2vw, 110px);
-    --th: clamp(61px, 11.3vh, 86px);
-    --lw: clamp(69px, 13.4vw, 99px);
     --lh: clamp(45px, 7.1vh, 58px);
     --pw: clamp(33px, 4vw, 42px);
     --cw: clamp(29px, 3.3vw, 36px);
     --ch: clamp(42px, 5vw, 50px);
   }
   [data-players="10"] {
-    --tw: clamp(64px, 10.2vw, 95px);
-    --th: clamp(56px, 10.2vh, 77px);
-    --lw: clamp(60px, 11.2vw, 87px);
     --lh: clamp(40px, 6.5vh, 54px);
     --pw: clamp(30px, 3.6vw, 38px);
     --cw: clamp(26px, 3vw, 32px);
     --ch: clamp(38px, 4.4vw, 45px);
   }
   [data-players="11"] {
-    --tw: clamp(58px, 9.4vw, 88px);
-    --th: clamp(52px, 9.6vh, 71px);
-    --lw: clamp(56px, 10.4vw, 82px);
     --lh: clamp(37px, 6.2vh, 50px);
     --pw: clamp(28px, 3.2vw, 36px);
     --cw: clamp(24px, 2.7vw, 30px);
     --ch: clamp(35px, 4.1vw, 42px);
   }
   [data-players="12"] {
-    --tw: clamp(53px, 8.6vw, 82px);
-    --th: clamp(48px, 9vh, 66px);
-    --lw: clamp(53px, 9.6vw, 77px);
     --lh: clamp(35px, 5.9vh, 47px);
     --pw: clamp(26px, 2.9vw, 34px);
     --cw: clamp(22px, 2.4vw, 29px);
@@ -349,99 +273,66 @@ body.compact,
 /* Compact Mobile Landscape Overrides (e.g. 844x390, 667x375): strictly zero-scroll */
 @media (max-height: 520px) and (orientation: landscape) {
   [data-players="2"] {
-    --tw: clamp(148px, 30vw, 248px);
-    --th: clamp(54px, 15.5vh, 72px);
-    --lw: clamp(86px, 13vw, 118px);
     --lh: clamp(44px, 12vh, 56px);
     --pw: clamp(42px, 5.4vw, 52px);
     --cw: clamp(38px, 4.8vw, 46px);
     --ch: clamp(54px, 7vw, 66px);
   }
   [data-players="3"] {
-    --tw: clamp(128px, 25vw, 206px);
-    --th: clamp(52px, 14.5vh, 68px);
-    --lw: clamp(82px, 12.5vw, 112px);
     --lh: clamp(44px, 11.5vh, 54px);
     --pw: clamp(42px, 5.2vw, 50px);
     --cw: clamp(38px, 4.7vw, 45px);
     --ch: clamp(54px, 6.8vw, 64px);
   }
   [data-players="4"] {
-    --tw: clamp(110px, 20.5vw, 172px);
-    --th: clamp(50px, 14vh, 64px);
-    --lw: clamp(80px, 12vw, 108px);
     --lh: clamp(42px, 11.2vh, 52px);
     --pw: clamp(40px, 5vw, 48px);
     --cw: clamp(37px, 4.6vw, 44px);
     --ch: clamp(52px, 6.6vw, 62px);
   }
   [data-players="5"] {
-    --tw: clamp(118px, 18.6vw, 174px);
-    --th: clamp(59px, 16.6vh, 77px);
-    --lw: clamp(85px, 12.9vw, 116px);
     --lh: clamp(47px, 12.3vh, 56px);
     --pw: clamp(38px, 4.8vw, 46px);
     --cw: clamp(36px, 4.5vw, 43px);
     --ch: clamp(51px, 6.5vw, 61px);
   }
   [data-players="6"] {
-    --tw: clamp(108px, 16.6vw, 159px);
-    --th: clamp(56px, 16vh, 72px);
-    --lw: clamp(83px, 12.3vw, 112px);
     --lh: clamp(45px, 11.8vh, 54px);
     --pw: clamp(38px, 4.6vw, 46px);
     --cw: clamp(35px, 4.4vw, 42px);
     --ch: clamp(50px, 6.4vw, 60px);
   }
   [data-players="7"] {
-    --tw: clamp(82px, 12.8vw, 118px);
-    --th: clamp(48px, 14vh, 61px);
-    --lw: clamp(72px, 10.6vw, 99px);
     --lh: clamp(40px, 10.6vh, 49px);
     --pw: clamp(34px, 4vw, 40px);
     --cw: clamp(31px, 4vw, 37px);
     --ch: clamp(44px, 5.7vw, 52px);
   }
   [data-players="8"] {
-    --tw: clamp(72px, 10.9vw, 100px);
-    --th: clamp(46px, 12.8vh, 56px);
-    --lw: clamp(63px, 9.5vw, 87px);
     --lh: clamp(37px, 10vh, 45px);
     --pw: clamp(31px, 3.6vw, 36px);
     --cw: clamp(28px, 3.5vw, 34px);
     --ch: clamp(40px, 5.2vw, 47px);
   }
   [data-players="9"] {
-    --tw: clamp(61px, 9vw, 85px);
-    --th: clamp(43px, 11.5vh, 51px);
-    --lw: clamp(56px, 8.4vw, 78px);
     --lh: clamp(34px, 9vh, 41px);
     --pw: clamp(28px, 3.2vw, 33px);
     --cw: clamp(26px, 3vw, 31px);
     --ch: clamp(36px, 4.7vw, 42px);
   }
   [data-players="10"] {
-    --tw: clamp(54px, 7.4vw, 72px);
-    --th: clamp(41px, 10.9vh, 46px);
-    --lw: clamp(49px, 7.3vw, 69px);
     --lh: clamp(30px, 8vh, 38px);
     --pw: clamp(26px, 2.9vw, 30px);
     --cw: clamp(23px, 2.6vw, 28px);
     --ch: clamp(32px, 4.2vw, 38px);
   }
   [data-players="11"] {
-    --tw: clamp(48px, 6.7vw, 66px);
-    --th: clamp(38px, 10vh, 43px);
-    --lw: clamp(44px, 6.8vw, 63px);
     --lh: clamp(28px, 7.4vh, 35px);
     --pw: clamp(23px, 2.6vw, 28px);
     --cw: clamp(21px, 2.3vw, 26px);
     --ch: clamp(29px, 3.9vw, 35px);
   }
   [data-players="12"] {
-    --tw: clamp(44px, 6vw, 60px);
-    --th: clamp(36px, 9.4vh, 41px);
-    --lw: clamp(41px, 6.3vw, 59px);
     --lh: clamp(26px, 6.9vh, 33px);
     --pw: clamp(21px, 2.3vw, 26px);
     --cw: clamp(19px, 2vw, 24px);
@@ -450,10 +341,13 @@ body.compact,
 }
 
 /* =========================================================================
-   Full-Bleed Zero-Wasted-Space CSS Grid Arena (#arena) — adaptive 2P–12P.
-   Opponent tiles stretch to fill 100% of their track; the felt fills #tableWrap.
+   Adaptive 2P–12P Video Arena (#arena) — every video tile is strict 16:9.
+   layoutArena() in Table.tsx computes the max 16:9 pixel size that fits the
+   top row / flank columns (and reserves room for the felt) and publishes the
+   result as inline custom properties on #arena: --top-w/--top-h/--side-w/--side-h.
    DOM order in #leftSlot is column-reverse (left[0] sits directly above the
    local player); #rightSlot and #topRow flow naturally clockwise.
+   The fallbacks below keep first paint sane until the effect runs.
    ========================================================================= */
 #arena {
   flex: 1 1 0;
@@ -466,15 +360,17 @@ body.compact,
   gap: 6px;
   padding: 6px 6px 2px;
   overflow: hidden;
-  --top-h: 44%;
-  --side-w: 0px;
+  --top-h: 124px;
+  --top-w: 220px;
+  --side-w: 220px;
+  --side-h: 124px;
 }
 
 #topRow {
   grid-area: 1 / 1 / 2 / -1;
   display: flex;
-  align-items: stretch;
-  justify-content: stretch;
+  align-items: center;
+  justify-content: center;
   gap: 6px;
   min-height: 0;
   min-width: 0;
@@ -487,7 +383,8 @@ body.compact,
   grid-area: 2 / 1;
   display: none;
   flex-direction: column-reverse;
-  align-items: stretch;
+  align-items: center;
+  justify-content: center;
   gap: 6px;
   min-height: 0;
   min-width: 0;
@@ -500,7 +397,8 @@ body.compact,
   grid-area: 2 / 3;
   display: none;
   flex-direction: column;
-  align-items: stretch;
+  align-items: center;
+  justify-content: center;
   gap: 6px;
   min-height: 0;
   min-width: 0;
@@ -516,17 +414,15 @@ body.compact,
   width: 100%;
   height: 100%;
   display: flex;
-  align-items: stretch;
+  align-items: center;
   justify-content: center;
   z-index: 0;
 }
 
 /* 2P-4P: top row spans full width, felt fills the remaining space below */
-[data-players="2"] { --top-h: 48%; }
-[data-players="3"] { --top-h: 42%; }
-[data-players="4"] { --top-h: 36%; }
+/* (single column; #leftSlot/#rightSlot stay hidden) */
 
-/* 5P-12P: left & right columns flank the felt edge-to-edge */
+/* 5P-12P: left & right 16:9 video columns flank the felt */
 [data-players="5"] #arena,
 [data-players="6"] #arena,
 [data-players="7"] #arena,
@@ -556,42 +452,26 @@ body.compact,
   grid-area: 2 / 2;
 }
 
-/* Proportional track sizing per table size so every tile stretches cleanly */
-[data-players="5"],
-[data-players="6"] {
-  --top-h: 33%;
-  --side-w: clamp(148px, 22vw, 310px);
-}
-
-[data-players="7"],
-[data-players="8"],
-[data-players="9"] {
-  --top-h: 27%;
-  --side-w: clamp(134px, 21vw, 290px);
-}
-
-[data-players="10"],
-[data-players="11"],
-[data-players="12"] {
-  --top-h: 24%;
-  --side-w: clamp(124px, 20vw, 265px);
-  --lw: clamp(118px, 13vw, 175px);
-  --lh: clamp(74px, 10dvh, 110px);
-}
-
 @media (max-width: 640px) {
   #arena { gap: 4px; padding: 4px 4px 2px; }
   #topRow, #leftSlot, #rightSlot { gap: 4px; }
-  [data-players="5"], [data-players="6"] { --side-w: 26vw; --top-h: 28%; }
-  [data-players="7"], [data-players="8"], [data-players="9"] { --side-w: 25vw; --top-h: 24%; }
-  [data-players="10"], [data-players="11"], [data-players="12"] { --side-w: 24vw; --top-h: 21%; }
 }
 
-/* Opponent seats stretch to fill 100% of their track (top row / flanks) */
-#arena .royal-video-opp {
-  flex: 1 1 0;
-  width: 100%;
-  height: 100%;
+/* Opponent tiles: strict 16:9, sized by layoutArena() */
+#topRow .royal-video-opp {
+  flex: 0 0 auto;
+  width: var(--top-w);
+  height: var(--top-h);
+  aspect-ratio: 16 / 9;
+  min-width: 0;
+  min-height: 0;
+}
+#leftSlot .royal-video-opp,
+#rightSlot .royal-video-opp {
+  flex: 0 0 auto;
+  width: var(--side-w);
+  height: var(--side-h);
+  aspect-ratio: 16 / 9;
   min-width: 0;
   min-height: 0;
 }
@@ -681,14 +561,10 @@ body.compact,
     box-shadow 0.25s ease;
 }
 
-.royal-video-opp {
-  width: calc(var(--tw) * var(--compact-scale, 1));
-  height: calc(var(--th) * var(--compact-scale, 1));
-}
-
 .royal-video-self {
-  width: var(--lw);
   height: var(--lh);
+  width: auto;
+  aspect-ratio: 16 / 9;
 }
 
 .video-tile.is-active-turn .video-feed-inner {

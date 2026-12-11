@@ -801,7 +801,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                   key={seatNum}
                   type="button"
                   onClick={() => setShowInviteFriends(true)}
-                  className="group aspect-[16/10] rounded-2xl border border-dashed border-sage/35 hover:border-brass/60 bg-surface-2/35 hover:bg-surface-2/55 flex flex-col items-center justify-center gap-1 text-sage-bright/55 hover:text-brass-bright transition"
+                  className="group aspect-[16/9] rounded-2xl border border-dashed border-sage/35 hover:border-brass/60 bg-surface-2/35 hover:bg-surface-2/55 flex flex-col items-center justify-center gap-1 text-sage-bright/55 hover:text-brass-bright transition"
                   title="Click to invite an online friend to this seat"
                 >
                   <span className="w-8 h-8 rounded-full border border-sage/35 group-hover:border-brass/70 group-hover:bg-brass/15 flex items-center justify-center transition">
