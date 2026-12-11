@@ -158,13 +158,7 @@ export const VideoTile: React.FC<VideoTileProps> = ({
       ? "w-full aspect-[16/10]"
       : isSelf
       ? "royal-video-self"
-      : `royal-video-opp ${
-          resolvedPlacement === "left"
-            ? "royal-video-left"
-            : resolvedPlacement === "right"
-            ? "royal-video-right"
-            : "royal-video-top"
-        }`;
+      : "royal-video-opp";
 
   const resolvedBubblePlacement =
     bubblePlacement ?? (resolvedPlacement === "top" ? "bottom" : "top");

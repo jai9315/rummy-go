@@ -113,7 +113,7 @@ body {
 }
 
 /* =========================================================================
-   Dekko Dynamic 2P–10P CSS Custom Properties (--tw, --th, --lw, --lh, --pw, --cw, --ch)
+   Dekko Dynamic 2P–12P CSS Custom Properties (--tw, --th, --lw, --lh, --pw, --cw, --ch)
    ========================================================================= */
 
 /* 2 Players (1 centered top opponent + generous local tile & cards) */
@@ -208,11 +208,33 @@ body {
 [data-players="10"] {
   --tw: clamp(77px, 10vw, 125px);
   --th: clamp(64px, 12.2vh, 102px);
-  --lw: clamp(83px, 10.3vw, 128px);
-  --lh: clamp(54px, 8.3vh, 81px);
+  --lw: clamp(118px, 13vw, 175px);
+  --lh: clamp(74px, 10dvh, 110px);
   --pw: clamp(34px, 3.1vw, 44px);
   --cw: clamp(29px, 2.5vw, 38px);
   --ch: clamp(43px, 3.8vw, 54px);
+}
+
+/* 11 Players (4 top + 3 left + 3 right, micro tiles) */
+[data-players="11"] {
+  --tw: clamp(72px, 9.2vw, 116px);
+  --th: clamp(62px, 11.8vh, 96px);
+  --lw: clamp(118px, 13vw, 175px);
+  --lh: clamp(74px, 10dvh, 110px);
+  --pw: clamp(32px, 2.9vw, 42px);
+  --cw: clamp(27px, 2.3vw, 36px);
+  --ch: clamp(41px, 3.6vw, 52px);
+}
+
+/* 12 Players (5 top + 3 left + 3 right, micro tiles) */
+[data-players="12"] {
+  --tw: clamp(68px, 8.4vw, 108px);
+  --th: clamp(60px, 11.4vh, 92px);
+  --lw: clamp(118px, 13vw, 175px);
+  --lh: clamp(74px, 10dvh, 110px);
+  --pw: clamp(30px, 2.7vw, 40px);
+  --cw: clamp(25px, 2.1vw, 34px);
+  --ch: clamp(39px, 3.3vw, 50px);
 }
 
 /* Compact Video Mode: scales opponent tiles cleanly to 0.86 */
@@ -304,6 +326,24 @@ body.compact,
     --cw: clamp(26px, 3vw, 32px);
     --ch: clamp(38px, 4.4vw, 45px);
   }
+  [data-players="11"] {
+    --tw: clamp(58px, 9.4vw, 88px);
+    --th: clamp(52px, 9.6vh, 71px);
+    --lw: clamp(56px, 10.4vw, 82px);
+    --lh: clamp(37px, 6.2vh, 50px);
+    --pw: clamp(28px, 3.2vw, 36px);
+    --cw: clamp(24px, 2.7vw, 30px);
+    --ch: clamp(35px, 4.1vw, 42px);
+  }
+  [data-players="12"] {
+    --tw: clamp(53px, 8.6vw, 82px);
+    --th: clamp(48px, 9vh, 66px);
+    --lw: clamp(53px, 9.6vw, 77px);
+    --lh: clamp(35px, 5.9vh, 47px);
+    --pw: clamp(26px, 2.9vw, 34px);
+    --cw: clamp(22px, 2.4vw, 29px);
+    --ch: clamp(33px, 3.8vw, 40px);
+  }
 }
 
 /* Compact Mobile Landscape Overrides (e.g. 844x390, 667x375): strictly zero-scroll */
@@ -389,119 +429,192 @@ body.compact,
     --cw: clamp(23px, 2.6vw, 28px);
     --ch: clamp(32px, 4.2vw, 38px);
   }
+  [data-players="11"] {
+    --tw: clamp(48px, 6.7vw, 66px);
+    --th: clamp(38px, 10vh, 43px);
+    --lw: clamp(44px, 6.8vw, 63px);
+    --lh: clamp(28px, 7.4vh, 35px);
+    --pw: clamp(23px, 2.6vw, 28px);
+    --cw: clamp(21px, 2.3vw, 26px);
+    --ch: clamp(29px, 3.9vw, 35px);
+  }
+  [data-players="12"] {
+    --tw: clamp(44px, 6vw, 60px);
+    --th: clamp(36px, 9.4vh, 41px);
+    --lw: clamp(41px, 6.3vw, 59px);
+    --lh: clamp(26px, 6.9vh, 33px);
+    --pw: clamp(21px, 2.3vw, 26px);
+    --cw: clamp(19px, 2vw, 24px);
+    --ch: clamp(27px, 3.5vw, 33px);
+  }
 }
 
 /* =========================================================================
-   3-Column x 2-Row CSS Grid Arena (#arena)
+   Full-Bleed Zero-Wasted-Space CSS Grid Arena (#arena) — adaptive 2P–12P.
+   Opponent tiles stretch to fill 100% of their track; the felt fills #tableWrap.
+   DOM order in #leftSlot is column-reverse (left[0] sits directly above the
+   local player); #rightSlot and #topRow flow naturally clockwise.
    ========================================================================= */
 #arena {
   flex: 1 1 0;
   min-height: 0;
   width: 100%;
-  max-width: 1520px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: clamp(4px, 1vh, 12px) clamp(6px, 1.1vw, 16px);
-  padding: clamp(4px, 0.8vh, 10px) clamp(8px, 1.3vw, 22px);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--top-h) minmax(0, 1fr);
+  gap: 6px;
+  padding: 6px 6px 2px;
   overflow: hidden;
-  align-items: center;
-  justify-items: center;
+  --top-h: 44%;
+  --side-w: 0px;
 }
 
 #topRow {
-  grid-area: 1 / 1 / 2 / 4;
-  width: 100%;
+  grid-area: 1 / 1 / 2 / -1;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(8px, 1.4vw, 18px);
+  align-items: stretch;
+  justify-content: stretch;
+  gap: 6px;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
   z-index: 20;
 }
 
 #leftSlot {
-  grid-area: 2 / 1 / 3 / 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(6px, 1.4vh, 14px);
+  grid-area: 2 / 1;
+  display: none;
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 6px;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
   z-index: 20;
 }
 
 #rightSlot {
-  grid-area: 2 / 3 / 3 / 4;
-  display: flex;
+  grid-area: 2 / 3;
+  display: none;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(6px, 1.4vh, 14px);
+  align-items: stretch;
+  gap: 6px;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
   z-index: 20;
 }
 
-/* 6-10 players: the video ring hugs the felt instead of floating in dead space */
+#tableWrap {
+  grid-area: 2 / 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  z-index: 0;
+}
+
+/* 2P-4P: top row spans full width, felt fills the remaining space below */
+[data-players="2"] { --top-h: 48%; }
+[data-players="3"] { --top-h: 42%; }
+[data-players="4"] { --top-h: 36%; }
+
+/* 5P-12P: left & right columns flank the felt edge-to-edge */
+[data-players="5"] #arena,
 [data-players="6"] #arena,
 [data-players="7"] #arena,
 [data-players="8"] #arena,
 [data-players="9"] #arena,
-[data-players="10"] #arena {
-  gap: clamp(2px, 0.6vh, 8px) clamp(2px, 0.5vw, 10px);
-  padding: clamp(2px, 0.4vh, 6px) clamp(3px, 0.6vw, 12px);
-}
-[data-players="6"] #topRow,
-[data-players="7"] #topRow,
-[data-players="8"] #topRow,
-[data-players="9"] #topRow,
-[data-players="10"] #topRow {
-  gap: clamp(4px, 0.8vw, 10px);
-}
-[data-players="6"] #tableWrap .t-outer,
-[data-players="7"] #tableWrap .t-outer,
-[data-players="8"] #tableWrap .t-outer,
-[data-players="9"] #tableWrap .t-outer,
-[data-players="10"] #tableWrap .t-outer {
-  max-width: 990px;
-  max-height: 460px;
-  padding: 3px;
-}
-[data-players="6"] #tableWrap .t-rail,
-[data-players="7"] #tableWrap .t-rail,
-[data-players="8"] #tableWrap .t-rail,
-[data-players="9"] #tableWrap .t-rail,
-[data-players="10"] #tableWrap .t-rail {
-  padding: 2px;
-}
-[data-players="6"] #tableWrap .t-felt,
-[data-players="7"] #tableWrap .t-felt,
-[data-players="8"] #tableWrap .t-felt,
-[data-players="9"] #tableWrap .t-felt,
-[data-players="10"] #tableWrap .t-felt {
-  padding-left: 6px;
-  padding-right: 6px;
-  padding-top: 2px;
-  padding-bottom: 2px;
+[data-players="10"] #arena,
+[data-players="11"] #arena,
+[data-players="12"] #arena {
+  grid-template-columns: var(--side-w) minmax(0, 1fr) var(--side-w);
 }
 
-#tableWrap {
-  grid-area: 2 / 2 / 3 / 3;
+[data-players="5"] #leftSlot, [data-players="5"] #rightSlot,
+[data-players="6"] #leftSlot, [data-players="6"] #rightSlot,
+[data-players="7"] #leftSlot, [data-players="7"] #rightSlot,
+[data-players="8"] #leftSlot, [data-players="8"] #rightSlot,
+[data-players="9"] #leftSlot, [data-players="9"] #rightSlot,
+[data-players="10"] #leftSlot, [data-players="10"] #rightSlot,
+[data-players="11"] #leftSlot, [data-players="11"] #rightSlot,
+[data-players="12"] #leftSlot, [data-players="12"] #rightSlot {
+  display: flex;
+}
+
+[data-players="5"] #tableWrap, [data-players="6"] #tableWrap,
+[data-players="7"] #tableWrap, [data-players="8"] #tableWrap,
+[data-players="9"] #tableWrap, [data-players="10"] #tableWrap,
+[data-players="11"] #tableWrap, [data-players="12"] #tableWrap {
+  grid-area: 2 / 2;
+}
+
+/* Proportional track sizing per table size so every tile stretches cleanly */
+[data-players="5"],
+[data-players="6"] {
+  --top-h: 33%;
+  --side-w: clamp(148px, 22vw, 310px);
+}
+
+[data-players="7"],
+[data-players="8"],
+[data-players="9"] {
+  --top-h: 27%;
+  --side-w: clamp(134px, 21vw, 290px);
+}
+
+[data-players="10"],
+[data-players="11"],
+[data-players="12"] {
+  --top-h: 24%;
+  --side-w: clamp(124px, 20vw, 265px);
+  --lw: clamp(118px, 13vw, 175px);
+  --lh: clamp(74px, 10dvh, 110px);
+}
+
+@media (max-width: 640px) {
+  #arena { gap: 4px; padding: 4px 4px 2px; }
+  #topRow, #leftSlot, #rightSlot { gap: 4px; }
+  [data-players="5"], [data-players="6"] { --side-w: 26vw; --top-h: 28%; }
+  [data-players="7"], [data-players="8"], [data-players="9"] { --side-w: 25vw; --top-h: 24%; }
+  [data-players="10"], [data-players="11"], [data-players="12"] { --side-w: 24vw; --top-h: 21%; }
+}
+
+/* Opponent seats stretch to fill 100% of their track (top row / flanks) */
+#arena .royal-video-opp {
+  flex: 1 1 0;
   width: 100%;
   height: 100%;
   min-width: 0;
   min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+}
+#topRow > *, #leftSlot > *, #rightSlot > * {
+  min-width: 0;
+  min-height: 0;
+}
+#arena .royal-video-opp video,
+#arena .royal-video-opp img {
+  object-fit: cover;
+}
+
+/* Center felt wrapper fills its track with no unused dark margins */
+#tableWrap > .t-outer {
+  width: 100%;
+  height: 100%;
+  min-height: 132px;
+  max-width: none;
+  max-height: none;
 }
 
 @media (max-height: 520px) and (orientation: landscape) {
-  #arena {
-    gap: 4px 8px;
-    padding: 3px 8px;
-  }
-  #topRow {
-    gap: 8px;
-  }
+  #arena { gap: 3px; padding: 3px 4px 1px; }
 }
 
 /* =========================================================================
@@ -512,7 +625,6 @@ body.compact,
 #bottom {
   flex-shrink: 0;
   width: 100%;
-  max-width: 1520px;
   margin: 0 auto;
   padding: 0 clamp(6px, 1vw, 14px) clamp(4px, 0.8vh, 8px);
   display: grid;
@@ -680,19 +792,25 @@ body.compact,
   animation: moveFeedIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Micro internals for 8-10 player tables: keep avatar and badges inside compact tiles */
+/* Micro internals for 8-12 player tables: keep avatar and badges inside compact tiles */
 [data-players="8"] .tile-avatar,
 [data-players="9"] .tile-avatar,
-[data-players="10"] .tile-avatar {
+[data-players="10"] .tile-avatar,
+[data-players="11"] .tile-avatar,
+[data-players="12"] .tile-avatar {
   width: 1.75rem;
   height: 1.75rem;
 }
-[data-players="10"] .tile-avatar {
+[data-players="10"] .tile-avatar,
+[data-players="11"] .tile-avatar,
+[data-players="12"] .tile-avatar {
   width: 1.5rem;
   height: 1.5rem;
   border-width: 1px;
 }
-[data-players="10"] .tile-initials {
+[data-players="10"] .tile-initials,
+[data-players="11"] .tile-initials,
+[data-players="12"] .tile-initials {
   font-size: 10px;
 }
 [data-players="8"] .tile-badges-tl,
@@ -700,27 +818,42 @@ body.compact,
 [data-players="9"] .tile-badges-tl,
 [data-players="9"] .tile-badges-tr,
 [data-players="10"] .tile-badges-tl,
-[data-players="10"] .tile-badges-tr {
-  transform: scale(0.85);
+[data-players="10"] .tile-badges-tr,
+[data-players="11"] .tile-badges-tl,
+[data-players="11"] .tile-badges-tr,
+[data-players="12"] .tile-badges-tl,
+[data-players="12"] .tile-badges-tr {
+  transform: scale(0.8);
 }
 [data-players="8"] .tile-badges-tl,
 [data-players="9"] .tile-badges-tl,
-[data-players="10"] .tile-badges-tl {
+[data-players="10"] .tile-badges-tl,
+[data-players="11"] .tile-badges-tl,
+[data-players="12"] .tile-badges-tl {
   transform-origin: top left;
 }
 [data-players="8"] .tile-badges-tr,
 [data-players="9"] .tile-badges-tr,
-[data-players="10"] .tile-badges-tr {
+[data-players="10"] .tile-badges-tr,
+[data-players="11"] .tile-badges-tr,
+[data-players="12"] .tile-badges-tr {
   transform-origin: top right;
 }
 
-/* Micro tiles for 7-10 player tables: keep floating names legible-but-compact */
+/* Micro tiles for 7-12 player tables: keep floating names legible-but-compact */
 [data-players="7"] .tile-name-text,
 [data-players="8"] .tile-name-text,
 [data-players="9"] .tile-name-text,
 [data-players="10"] .tile-name-text {
   font-size: 9px;
   max-width: 66px;
+}
+[data-players="9"] .tile-name-text,
+[data-players="10"] .tile-name-text,
+[data-players="11"] .tile-name-text,
+[data-players="12"] .tile-name-text {
+  font-size: 9px;
+  max-width: 60px;
 }
 
 /* Floating video-tile name/points text: subtle depth so text reads on any video without an opaque plate */

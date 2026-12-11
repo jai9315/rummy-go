@@ -37,8 +37,8 @@ export default function CreateRoomPage() {
 
   const [roomName, setRoomName] = useState("");
   const [maxPlayers, setMaxPlayers] = useState(6);
-  // null = auto (Smart default by seats). Hosts can pin 1-5 decks; unsafe counts are disabled.
-  const [deckChoice, setDeckChoice] = useState<1 | 2 | 3 | 4 | 5 | null>(null);
+  // null = auto (Smart default by seats). Hosts can pin 1-6 decks; unsafe counts are disabled.
+  const [deckChoice, setDeckChoice] = useState<1 | 2 | 3 | 4 | 5 | 6 | null>(null);
   const [gameMode, setGameMode] = useState<GameMode>("POOL_RUMMY");
   const [targetPoints, setTargetPoints] = useState<101 | 201>(101);
   const [turnTimeLimitSeconds, setTurnTimeLimitSeconds] = useState(30);
@@ -56,7 +56,7 @@ export default function CreateRoomPage() {
   const deckCount = Math.max(
     deckChoice ?? getDeckCountForPlayerCount(maxPlayers),
     minDecks
-  ) as 1 | 2 | 3 | 4 | 5;
+  ) as 1 | 2 | 3 | 4 | 5 | 6;
   const deckChoiceLocked = minDecks > 1;
   const firstDropPts = targetPoints >= 201 ? 24 : 20;
   const middleDropPts = targetPoints >= 201 ? 48 : 40;
@@ -180,7 +180,7 @@ export default function CreateRoomPage() {
                   </span>
                 </div>
                 <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
-                  {[2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+                  {[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((num) => (
                     <button
                       key={num}
                       type="button"
@@ -216,7 +216,7 @@ export default function CreateRoomPage() {
                   aria-labelledby="create-deck-count-label"
                   className="grid grid-cols-5 gap-1.5 sm:gap-2"
                 >
-                  {([1, 2, 3, 4, 5] as const).map((num) => {
+                  {([1, 2, 3, 4, 5, 6] as const).map((num) => {
                     const disabled = num < minDecks;
                     const active = deckCount === num;
                     return (

@@ -77,13 +77,13 @@ export function createRoomsRouter(roomManager?: RoomManager): Router {
         const turnTimeLimitSeconds =
           body.turnTimeLimitSeconds ?? body.turnTimerSeconds ?? 30;
         const targetPoints = body.targetPoints ?? 101;
-        const maxPlayers = Math.max(2, Math.min(10, Math.floor(body.maxPlayers ?? 6) || 6));
+        const maxPlayers = Math.max(2, Math.min(12, Math.floor(body.maxPlayers ?? 6) || 6));
         const roundCount = body.roundCount ?? 1;
         const entryPoints = body.entryPoints ?? 80;
         // Deck count: a host-pinned count is respected exactly as long as the deal
         // is mathematically possible (seats * handSize + 2 table cards <= decks * 53).
         // Only an impossible pick is rejected (HTTP 400). With no pinned count the
-        // capacity auto-default is used (2P->1 / 3-4P->2 / 5-6P->3 / 7-8P->4 / 9-10P->5).
+        // capacity auto-default is used (2P->1 / 3-4P->2 / 5-6P->3 / 7-8P->4 / 9-10P->5 / 11-12P->6).
         const cardsPerPlayer = gameMode === "LEAST_COUNT" ? 7 : 13;
         const minFeasible = minimumDeckCount(maxPlayers, cardsPerPlayer);
         let deckCount: number;

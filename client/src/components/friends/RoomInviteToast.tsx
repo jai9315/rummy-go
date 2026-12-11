@@ -127,7 +127,7 @@ export const RoomInviteToast: React.FC = () => {
                   {typeof pendingInvite.playerCount === "number" && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-sage/15 border border-sage/30 px-2 py-0.5 text-[10px] font-bold text-sage-bright">
                       <Users className="h-2.5 w-2.5" />
-                      {pendingInvite.playerCount}/{pendingInvite.maxPlayers ?? 10}
+                      {pendingInvite.playerCount}/{pendingInvite.maxPlayers ?? 12}
                     </span>
                   )}
                 </div>

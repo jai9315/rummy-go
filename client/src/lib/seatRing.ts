@@ -10,16 +10,16 @@
  * and then wraps back to the Local Player at the bottom.
  *
  * As `currentTurnIndex` advances 0 → 1 → ... → N-1 → 0, the turn highlight
- * therefore travels smoothly clockwise around the felt for every 2–10 player table.
+ * therefore travels smoothly clockwise around the felt for every 2–12 player table.
  */
 
 export interface SeatRingLayout<T> {
   /** Top row, rendered left → right (clockwise). */
   top: T[];
   /**
-   * Left column, rendered top → bottom for DOM paint order.
-   * Clockwise order passes bottom → top, so `left[left.length - 1]` is the
-   * player immediately after the local player (bottom-most left tile).
+   * Left column entries in clockwise order (bottom → top). The slot container
+   * uses `flex-direction: column-reverse`, so appending children in this order
+   * paints `left[0]` at the bottom, immediately above the local player.
    */
   left: T[];
   /** Right column, rendered top → bottom (clockwise continues downward). */
@@ -46,44 +46,55 @@ export function clockwiseOpponentOrder<T>(
 
 /**
  * Maps a clockwise-ordered opponent list onto the 3 visual ring slots.
- * Layouts per opponent count:
- *   1–3: all top tiles (left → right)
- *   4:   left-bottom, top centre-left, top centre-right, right-top
- *   5:   left, 3 top, right
- *   6–9: 2 left (rendered top→bottom = reverse order), (n-4) top, 2 right
+ * Exact slot table for 2–12 players (opponent index = position in the
+ * clockwise order after the local player's seat):
+ *   2P:  top [0]
+ *   3P:  top [0, 1]
+ *   4P:  top [0, 1, 2]
+ *   5P:  left [0] · top [1, 2] · right [3]
+ *   6P:  left [0] · top [1, 2, 3] · right [4]
+ *   7P:  left [0, 1] · top [2, 3] · right [4, 5]
+ *   8P:  left [0, 1] · top [2, 3, 4] · right [5, 6]
+ *   9P:  left [0, 1] · top [2, 3, 4, 5] · right [6, 7]
+ *   10P: left [0, 1, 2] · top [3, 4, 5] · right [6, 7, 8]
+ *   11P: left [0, 1, 2] · top [3, 4, 5, 6] · right [7, 8, 9]
+ *   12P: left [0, 1, 2] · top [3, 4, 5, 6, 7] · right [8, 9, 10]
+ *
+ * `#leftSlot` paints with `flex-direction: column-reverse`, so the natural
+ * order of the `left` array flows bottom → top (clockwise), starting directly
+ * above the local player.
  */
 export function sliceRing<T>(opponentsClockwise: readonly T[]): SeatRingLayout<T> {
-  const list = opponentsClockwise.slice(0, 9);
+  const list = opponentsClockwise.slice(0, 11);
   const n = list.length;
+  const at = (i: number) => list[i];
 
-  // 1-3 opponents: every opponent sits on the top row, left → right.
   if (n <= 3) {
     return { top: [...list], left: [], right: [] };
   }
-
-  // 4 opponents (5 players): left-bottom flank + 2 top + right-top flank.
   if (n === 4) {
-    return { top: [list[1], list[2]], left: [list[0]], right: [list[3]] };
+    return { top: [at(1), at(2)], left: [at(0)], right: [at(3)] };
   }
-
-  // 5 opponents (6 players): left flank + 3 top + right flank.
   if (n === 5) {
-    return {
-      top: [list[1], list[2], list[3]],
-      left: [list[0]],
-      right: [list[4]],
-    };
+    return { top: [at(1), at(2), at(3)], left: [at(0)], right: [at(4)] };
   }
-
-  // 6-9 opponents (7-10 players): 2 flanks each side + centered 2-5 top tiles.
-  // Left column is rendered top→bottom, which means reversed relative to the
-  // clockwise sequence — clockwise passes bottom→top through the left column.
-  const topCount = n - 4;
-  return {
-    left: [list[1], list[0]],
-    top: list.slice(2, 2 + topCount),
-    right: list.slice(2 + topCount),
-  };
+  if (n === 6) {
+    return { top: [at(2), at(3)], left: [at(0), at(1)], right: [at(4), at(5)] };
+  }
+  if (n === 7) {
+    return { top: [at(2), at(3), at(4)], left: [at(0), at(1)], right: [at(5), at(6)] };
+  }
+  if (n === 8) {
+    return { top: [at(2), at(3), at(4), at(5)], left: [at(0), at(1)], right: [at(6), at(7)] };
+  }
+  if (n === 9) {
+    return { top: [at(3), at(4), at(5)], left: [at(0), at(1), at(2)], right: [at(6), at(7), at(8)] };
+  }
+  if (n === 10) {
+    return { top: [at(3), at(4), at(5), at(6)], left: [at(0), at(1), at(2)], right: [at(7), at(8), at(9)] };
+  }
+  // 11 opponents (12 players): 5 top + 3 per flank
+  return { top: [at(3), at(4), at(5), at(6), at(7)], left: [at(0), at(1), at(2)], right: [at(8), at(9), at(10)] };
 }
 
 /**

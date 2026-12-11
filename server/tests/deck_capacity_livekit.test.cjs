@@ -1,12 +1,12 @@
 // ============================================================================
-// 2-10 Player Capacity + 1-5 Deck Scaling + LiveKit Token Endpoint Tests
+// 2-12 Player Capacity + 1-6 Deck Scaling + LiveKit Token Endpoint Tests
 // Verifies:
-//   1. Exact shoe sizes for 4 decks (212) and 5 decks (265)
+//   1. Exact shoe sizes for 4 decks (212), 5 decks (265) and 6 decks (318)
 //   2. Full 10-player deal succeeds in POOL_RUMMY / CLOSED_JOKER / LEAST_COUNT
 //      with distinct cards in every hand and a non-empty closed deck
-//   3. Host-configured undersized shoe is lifted to the mode-aware safety floor
+//   3. Host-configured impossible shoe is rejected (never silently lifted)
 //   4. PRIORITY_TOSS_RESULT draws 10 distinct cards and orders all 10 seats
-//   5. Zod createRoomSchema accepts maxPlayers:10 + deckCount:5, rejects 11 / 6
+//   5. Zod createRoomSchema accepts maxPlayers:12 + deckCount:6, rejects 13 / 7
 //   6. POST /api/livekit/token mints a valid 6h JWT when configured (503 otherwise)
 // ============================================================================
 
@@ -74,9 +74,9 @@ function assertDistinctDeal(hands, expectedHandSize) {
 }
 
 // ---------------------------------------------------------------------------
-// 1. Exact shoe sizes: 4 decks = 212 cards, 5 decks = 265 cards
+// 1. Exact shoe sizes: 4 decks = 212 cards, 5 decks = 265 cards, 6 decks = 318 cards
 // ---------------------------------------------------------------------------
-test("Deck shoe sizes: 4 decks = 212 cards (4 PJ), 5 decks = 265 cards (5 PJ)", () => {
+test("Deck shoe sizes: 4 decks = 212 (4 PJ), 5 decks = 265 (5 PJ), 6 decks = 318 (6 PJ)", () => {
   const deck4 = new Deck(4);
   assert.equal(deck4.count, 212, "4 decks must contain exactly 212 cards");
   assert.equal(deck4.getRemainingCards().filter((c) => c.isPrintedJoker).length, 4);
@@ -85,13 +85,18 @@ test("Deck shoe sizes: 4 decks = 212 cards (4 PJ), 5 decks = 265 cards (5 PJ)", 
   assert.equal(deck5.count, 265, "5 decks must contain exactly 265 cards");
   assert.equal(deck5.getRemainingCards().filter((c) => c.isPrintedJoker).length, 5);
 
-  // Overflow clamps to 5 decks
-  const clamped = new Deck(9);
-  assert.equal(clamped.count, 265, "deck count must clamp to 5 decks (265 cards)");
+  const deck6 = new Deck(6);
+  assert.equal(deck6.count, 318, "6 decks must contain exactly 318 cards");
+  assert.equal(deck6.getRemainingCards().filter((c) => c.isPrintedJoker).length, 6);
 
-  // All 212 / 265 ids are unique (guaranteeing fair multi-shoe composition)
+  // Overflow clamps to 6 decks
+  const clamped = new Deck(9);
+  assert.equal(clamped.count, 318, "deck count must clamp to 6 decks (318 cards)");
+
+  // All 212 / 265 / 318 ids are unique (guaranteeing fair multi-shoe composition)
   assert.equal(new Set(deck4.getRemainingCards().map((c) => c.id)).size, 212);
   assert.equal(new Set(deck5.getRemainingCards().map((c) => c.id)).size, 265);
+  assert.equal(new Set(deck6.getRemainingCards().map((c) => c.id)).size, 318);
 });
 
 // ---------------------------------------------------------------------------
@@ -126,6 +131,62 @@ test("CLOSED_JOKER: 10-player deal deals 13 distinct cards each; closed deck non
   const hands = PLAYER_IDS.map((id) => game.getPrivateHandForPlayer(id));
   assertDistinctDeal(hands, 13);
   assert.ok(game.deck.count > 0, "closed deck must be non-empty after a 10-player deal");
+  game.stopTimer();
+});
+
+const PLAYER_IDS_12 = Array.from({ length: 12 }, (_, i) => `cap12_p${i + 1}`);
+function addTwelvePlayers(game) {
+  PLAYER_IDS_12.forEach((id, idx) => {
+    game.addPlayer(id, `Capacity12_${idx + 1}`, "", idx + 1);
+  });
+}
+
+test("POOL_RUMMY: 12-player deal deals 13 distinct cards each; closed deck non-empty", () => {
+  const game = new Game("cap_pool_12", "cap_room_pool12", "CAPPL2", {
+    gameMode: "POOL_RUMMY",
+    roundCount: 1,
+    tossDurationMs: 0,
+    deckCount: 6,
+  });
+  addTwelvePlayers(game);
+  game.startToss();
+
+  assert.equal(game.deck.deckCount, 6, "12-player POOL_RUMMY must deal from a 6-deck shoe (318 cards)");
+  const hands = PLAYER_IDS_12.map((id) => game.getPrivateHandForPlayer(id));
+  assertDistinctDeal(hands, 13);
+  assert.ok(game.deck.count > 0, "closed deck must be non-empty after a 12-player deal");
+  game.stopTimer();
+});
+
+test("CLOSED_JOKER: 12-player deal deals 13 distinct cards each; closed deck non-empty", () => {
+  const game = new Game("cap_cj_12", "cap_room_cj12", "CAPCJ2", {
+    gameMode: "CLOSED_JOKER",
+    roundCount: 1,
+    tossDurationMs: 0,
+    deckCount: 6,
+  });
+  addTwelvePlayers(game);
+  game.startToss();
+
+  assert.equal(game.deck.deckCount, 6, "12-player CLOSED_JOKER must deal from a 6-deck shoe (318 cards)");
+  const hands = PLAYER_IDS_12.map((id) => game.getPrivateHandForPlayer(id));
+  assertDistinctDeal(hands, 13);
+  assert.ok(game.deck.count > 0, "closed deck must be non-empty after a 12-player deal");
+  game.stopTimer();
+});
+
+test("LEAST_COUNT: 12-player deal deals 7 distinct cards each; closed deck non-empty", () => {
+  const game = new LeastCountGame("cap_lc_12", "cap_room_lc12", "CAPLC2", {
+    tossDurationMs: 0,
+    deckCount: 6,
+  });
+  addTwelvePlayers(game);
+  game.startToss();
+
+  assert.equal(game.deck.deckCount, 6, "12-player LEAST_COUNT must deal from the pinned 6-deck shoe");
+  const hands = PLAYER_IDS_12.map((id) => game.getPrivateHandForPlayer(id));
+  assertDistinctDeal(hands, 7);
+  assert.ok(game.deck.count > 0, "closed deck must be non-empty after a 12-player deal");
   game.stopTimer();
 });
 
@@ -218,17 +279,54 @@ test("PRIORITY_TOSS_RESULT: 10 distinct toss draws, seats 1..10 in priority orde
 });
 
 // ---------------------------------------------------------------------------
-// 4. Zod validation: accepts 10 players / 5 decks, rejects 11 / 6
+// 3b. PRIORITY_TOSS_RESULT with 12 players
 // ---------------------------------------------------------------------------
-test("createRoomSchema accepts maxPlayers:10 + deckCount:5; rejects 11 players and 6 decks", () => {
-  const ok = createRoomSchema.safeParse({ maxPlayers: 10, deckCount: 5 });
+test("PRIORITY_TOSS_RESULT with 12 players: 12 distinct toss draws, all 12 seats ordered", () => {
+  let tossResult = null;
+  const game = new Game("cap_toss_12", "cap_room_toss12", "CAPT12A", {
+    roundCount: 1,
+    tossDurationMs: 0,
+    deckCount: 6,
+    onPriorityTossResult: (result) => {
+      tossResult = result;
+    },
+  });
+  addTwelvePlayers(game);
+  game.startToss();
+
+  assert.ok(tossResult, "PRIORITY_TOSS_RESULT must be emitted");
+  assert.equal(tossResult.fcfsOrder.length, 12, "all 12 seats appear in FCFS order");
+  assert.equal(tossResult.tossDraws.length, 12, "all 12 seats draw a toss card");
+  assert.equal(tossResult.priorityOrder.length, 12, "all 12 seats appear in priority order");
+
+  const keys = tossResult.tossDraws.map((d) => `${d.card.suit}:${d.card.rank}`);
+  assert.equal(new Set(keys).size, 12, "all 12 toss draws must be distinct cards");
+
+  const prioritySeats = tossResult.priorityOrder.map((p) => p.seatNumber);
+  assert.deepEqual(prioritySeats, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+
+  const priorities = tossResult.priorityOrder.map((p) => {
+    const draw = tossResult.tossDraws.find((d) => d.userId === p.userId);
+    return Game.getTossCardPriority(draw.card);
+  });
+  for (let i = 1; i < priorities.length; i++) {
+    assert.ok(priorities[i - 1] > priorities[i], "priority order must be strictly descending");
+  }
+  game.stopTimer();
+});
+
+// ---------------------------------------------------------------------------
+// 4. Zod validation: accepts 12 players / 6 decks, rejects 13 / 7
+// ---------------------------------------------------------------------------
+test("createRoomSchema accepts maxPlayers:12 + deckCount:6; rejects 13 players and 7 decks", () => {
+  const ok = createRoomSchema.safeParse({ maxPlayers: 12, deckCount: 6 });
   assert.equal(ok.success, true, `expected success, got ${JSON.stringify(!ok.success && ok.error.issues)}`);
 
-  const eleven = createRoomSchema.safeParse({ maxPlayers: 11 });
-  assert.equal(eleven.success, false, "maxPlayers:11 must be rejected");
+  const thirteen = createRoomSchema.safeParse({ maxPlayers: 13 });
+  assert.equal(thirteen.success, false, "maxPlayers:13 must be rejected");
 
-  const sixDecks = createRoomSchema.safeParse({ deckCount: 6 });
-  assert.equal(sixDecks.success, false, "deckCount:6 must be rejected");
+  const sevenDecks = createRoomSchema.safeParse({ deckCount: 7 });
+  assert.equal(sevenDecks.success, false, "deckCount:7 must be rejected");
 
   const min = createRoomSchema.safeParse({ maxPlayers: 1 });
   assert.equal(min.success, false, "maxPlayers:1 must be rejected");

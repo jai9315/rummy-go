@@ -518,30 +518,6 @@ export const CardHand: React.FC<CardHandProps> = ({
               : `Discard Selected (${selectedCardIds.length})`}
           </button>
 
-          <button
-            type="button"
-            onClick={() => canCallLeastCountShow && onCallShow?.()}
-            disabled={!canCallLeastCountShow}
-            title={
-              !isLeastCountShowEligible
-                ? "Score must be ≤ 5 pts to Show"
-                : !isDiscardPhase
-                ? "You can call Show on your turn before discarding"
-                : "Your score is ≤ 5 pts. Reveal all hands and compare lowest score!"
-            }
-            className={`flex items-center gap-1 px-3 py-1 mobile-landscape:px-2 mobile-landscape:py-0.5 rounded-lg text-[10px] sm:text-[11px] mobile-landscape:text-[10px] font-black uppercase tracking-wider transition whitespace-nowrap ${
-              canCallLeastCountShow
-                ? "bg-brass hover:opacity-90 text-canvas shadow-lg shadow-black/45 ring-sage/60 animate-pulse"
-                : isLeastCountShowEligible
-                ? "bg-brass/20 text-brass-bright/80 border border-brass/40 cursor-not-allowed"
-                : "bg-surface-2/50 text-ink-muted border border-ink/5 cursor-not-allowed"
-            }`}
-          >
-            <span>SHOW</span>
-          </button>
-
-          <div className="h-4 w-px bg-ink/15 hidden sm:block mobile-landscape:block" />
-
           {/* Live Least Count Hand Score + ≤ 5 pts Show Eligibility Hint */}
           <div
             className={`flex items-center gap-1.5 px-2.5 py-1 mobile-landscape:px-2 mobile-landscape:py-0.5 rounded-lg border text-[10px] sm:text-[11px] mobile-landscape:text-[9px] font-mono font-bold whitespace-nowrap ${
@@ -566,6 +542,29 @@ export const CardHand: React.FC<CardHandProps> = ({
               {isLeastCountShowEligible ? "Show Ready" : "≤ 5 pts to Show"}
             </span>
           </div>
+
+          {/* SHOW — sits right of the Score pill with a small gap (after Discard), so it is never mis-tapped for Discard */}
+          <button
+            type="button"
+            onClick={() => canCallLeastCountShow && onCallShow?.()}
+            disabled={!canCallLeastCountShow}
+            title={
+              !isLeastCountShowEligible
+                ? "Score must be ≤ 5 pts to Show"
+                : !isDiscardPhase
+                ? "You can call Show on your turn before discarding"
+                : "Your score is ≤ 5 pts. Reveal all hands and compare lowest score!"
+            }
+            className={`ml-1.5 flex items-center gap-1 px-3 py-1 mobile-landscape:px-2 mobile-landscape:py-0.5 rounded-lg text-[10px] sm:text-[11px] mobile-landscape:text-[10px] font-black uppercase tracking-wider transition whitespace-nowrap ${
+              canCallLeastCountShow
+                ? "bg-brass hover:opacity-90 text-canvas shadow-lg shadow-black/45 ring-sage/60 animate-pulse"
+                : isLeastCountShowEligible
+                ? "bg-brass/20 text-brass-bright/80 border border-brass/40 cursor-not-allowed"
+                : "bg-surface-2/50 text-ink-muted border border-ink/5 cursor-not-allowed"
+            }`}
+          >
+            <span>SHOW</span>
+          </button>
 
           {isMustDrawPhase && (
             <div className="px-2.5 py-1 rounded-lg bg-sage/25 border border-sage/60 text-sage-bright text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider animate-pulse whitespace-nowrap">

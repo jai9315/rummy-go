@@ -33,11 +33,12 @@ export class Deck {
    * - 3 decks (159 cards) for 5–6 players
    * - 4 decks (212 cards) for 7–8 players
    * - 5 decks (265 cards) for 9–10 players
-   * Supported range: 1–5 decks (clamped).
+   * - 6 decks (318 cards) for 11–12 players
+   * Supported range: 1–6 decks (clamped).
    */
   public reset(deckCount: number = 2): void {
     const clamped = Number.isFinite(deckCount) ? Math.floor(deckCount) : 1;
-    const normalizedCount = Math.max(1, Math.min(5, clamped));
+    const normalizedCount = Math.max(1, Math.min(6, clamped));
     this.deckCount = normalizedCount;
     this.cards = [];
     let idCounter = 1;

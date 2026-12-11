@@ -153,7 +153,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
   }, [pendingRequests]);
 
   const onlineFriendsCount = friends.filter((f) => f.isOnline).length;
-  const roomIsFull = lobbyPlayers.length >= (roomData?.maxPlayers || 10);
+  const roomIsFull = lobbyPlayers.length >= (roomData?.maxPlayers || 12);
 
   const handleSendInvite = (friendId: string) => {
     onInviteFriend(friendId, roomCode);
@@ -353,9 +353,9 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             <p className="text-xs text-ink-muted mt-0.5">
               Dekko • {activeModeSubtitle} • {activeDeckCount} Deck
               {activeDeckCount === 1 ? "" : "s"} •{" "}
-              {(roomData?.maxPlayers || 10) <= 2
+              {(roomData?.maxPlayers || 12) <= 2
                 ? "2 Players"
-                : `${roomData?.maxPlayers || 10} Players`}{" "}
+                : `${roomData?.maxPlayers || 12} Players`}{" "}
               • {roomData?.turnTimeLimitSeconds ?? 30}s Turn
             </p>
           </div>
@@ -504,7 +504,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted mr-1">
               Decks:
             </span>
-            {([1, 2, 3, 4, 5] as const).map((num) => {
+            {([1, 2, 3, 4, 5, 6] as const).map((num) => {
               const selected = activeDeckCount === num;
               const impossible = num < minFeasibleDecks;
               const disabled =
@@ -736,7 +736,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               <span className="text-xs font-bold text-sage-bright/90 uppercase tracking-widest flex items-center gap-1.5">
                 <Users className="w-4 h-4 text-brass-bright" />
                 <span>
-                  Seated ({lobbyPlayers.length} / {roomData?.maxPlayers || 10})
+                  Seated ({lobbyPlayers.length} / {roomData?.maxPlayers || 12})
                 </span>
               </span>
 
@@ -780,15 +780,17 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
           </div>
         </div>
 
-        {/* Live Video Seats Grid (two-row 5-per-row layout for 7-10 seat tables) */}
+        {/* Live Video Seats Grid (12 seats: 3 rows of 4 / 2 rows of 6 on desktop; 9-10 seat tables kept compact) */}
         <div
           className={`w-full grid my-auto ${
-            (roomData?.maxPlayers || 10) > 6
+            (roomData?.maxPlayers || 12) > 8
+              ? "grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 sm:gap-3"
+              : (roomData?.maxPlayers || 12) > 6
               ? "grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3"
               : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
           }`}
         >
-          {Array.from({ length: roomData?.maxPlayers || 10 }).map((_, idx) => {
+          {Array.from({ length: roomData?.maxPlayers || 12 }).map((_, idx) => {
             const seatNum = idx + 1;
             const player = lobbyPlayers.find((p) => p.seatNumber === seatNum);
             const canKick = isHost && player && player.userId !== user?.id;

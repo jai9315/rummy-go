@@ -36,7 +36,7 @@ export default function RulesPage() {
             Dekko: Game Modes &amp; Official Rules
           </h1>
           <p className="text-sm text-ink-muted mt-2">
-            Play 13-Card Pool Rummy (101/201), Closed Joker Rummy, or 7-Card Least Count. Decks scale with the table: 1 deck (53 cards) for 2 players, 2 decks (106 cards) for 3–4 players, 3 decks (159 cards) for 5–6 players, 4 decks (212 cards) for 7–8 players, and 5 decks (265 cards) for 9–10 players.
+            Play 13-Card Pool Rummy (101/201), Closed Joker Rummy, or 7-Card Least Count. Decks scale with the table: 1 deck (53 cards) for 2 players, 2 decks (106 cards) for 3–4 players, 3 decks (159 cards) for 5–6 players, 4 decks (212 cards) for 7–8 players, 5 decks (265 cards) for 9–10 players, and 6 decks (318 cards) for 11–12 players.
           </p>
         </div>
 

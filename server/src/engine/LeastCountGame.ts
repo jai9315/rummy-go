@@ -134,7 +134,7 @@ export class LeastCountGame {
         ? Math.max(0, options.tossDurationMs)
         : 3500;
     if (options.deckCount !== undefined) {
-      this.configuredDeckCount = Math.max(1, Math.min(5, Math.floor(options.deckCount)));
+      this.configuredDeckCount = Math.max(1, Math.min(6, Math.floor(options.deckCount)));
     }
     this.turnTimeRemaining = this.turnTimeLimit;
     this.onStateUpdate = options.onStateUpdate;
@@ -390,7 +390,7 @@ export class LeastCountGame {
 
   /**
    * Starts a fresh Least Count round:
-   * - Dynamic deck count: 1 deck (53 cards) for 2P, 2 decks (106) for 3-4P, 3 decks (159) for 5-6P, 4 decks (212) for 7-8P, 5 decks (265) for 9-10P.
+   * - Dynamic deck count: 1 deck (53 cards) for 2P, 2 decks (106) for 3-4P, 3 decks (159) for 5-6P, 4 decks (212) for 7-8P, 5 decks (265) for 9-10P, 6 decks (318) for 11-12P.
    * - Deals 7 cards per active player, pops 1 face-up Wildcard Joker, and pops 1 face-up Open Card from closedDeck.
    * - First player starts in DISCARD phase.
    */
@@ -419,7 +419,7 @@ export class LeastCountGame {
 
     // Host-configured deck count when set (respected exactly when the deal is
     // feasible; resolveDeckCount throws otherwise); else capacity auto default:
-    // 2P->1 / 3-4P->2 / 5-6P->3 / 7-8P->4 / 9-10P->5
+    // 2P->1 / 3-4P->2 / 5-6P->3 / 7-8P->4 / 9-10P->5 / 11-12P->6
     const deckCount = resolveDeckCount(
       this.configuredDeckCount ?? undefined,
       activePlayers.length,

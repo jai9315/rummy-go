@@ -63,11 +63,15 @@ test("minimumDeckCount: strict seats*hand+2 floor, no padding", () => {
   assert.equal(minimumDeckCount(8, H13), 2); // 106 == 2*53 exactly
   assert.equal(minimumDeckCount(9, H13), 3); // 119 > 106
   assert.equal(minimumDeckCount(10, H13), 3); // 132 > 106
+  assert.equal(minimumDeckCount(11, H13), 3); // ceil(145/53) = 3
+  assert.equal(minimumDeckCount(12, H13), 3); // ceil(158/53) = 3
 
   assert.equal(minimumDeckCount(2, HLC), 1);
   assert.equal(minimumDeckCount(7, HLC), 1); // 51 <= 53
   assert.equal(minimumDeckCount(8, HLC), 2); // 58 > 53
   assert.equal(minimumDeckCount(10, HLC), 2); // 72 > 53
+  assert.equal(minimumDeckCount(11, HLC), 2); // 79 > 53
+  assert.equal(minimumDeckCount(12, HLC), 2); // 86 > 53
 });
 
 test("isDeckCountFeasible: boundary exactly at seats*hand+2 == decks*53", () => {
@@ -80,6 +84,13 @@ test("isDeckCountFeasible: boundary exactly at seats*hand+2 == decks*53", () => 
   assert.equal(isDeckCountFeasible(3, 10, 13), true); // 159 >= 132
   assert.equal(isDeckCountFeasible(0, 2, 13), false);
   assert.equal(isDeckCountFeasible(NaN, 2, 13), false);
+  assert.equal(isDeckCountFeasible(6, 12, 13), true); // 318 >= 158
+  assert.equal(isDeckCountFeasible(5, 12, 13), true); // 265 >= 158 (host may pick 5)
+  assert.equal(isDeckCountFeasible(3, 12, 13), true); // 159 >= 158 exactly
+  assert.equal(isDeckCountFeasible(2, 12, 13), false); // 106 < 158
+  assert.equal(isDeckCountFeasible(2, 11, 13), false); // 106 < 145
+  assert.equal(isDeckCountFeasible(2, 11, 7), true); // 106 >= 79
+  assert.equal(isDeckCountFeasible(2, 12, 7), true); // 106 >= 86
 });
 
 test("resolveDeckCount: feasible host choice is respected exactly, impossible throws", () => {
@@ -88,12 +99,17 @@ test("resolveDeckCount: feasible host choice is respected exactly, impossible th
   assert.equal(resolveDeckCount(2, 6, 7), 2); // LC 6 players, 2 decks requested
   assert.equal(resolveDeckCount(3, 7, 7), 3); // LC 7 players, 3 decks requested
   assert.equal(resolveDeckCount(5, 4, 13), 5); // host may always pick more decks
-  assert.equal(resolveDeckCount(clampDeckCount(99), 2, 13), 5); // clamps into 1..5
+  assert.equal(resolveDeckCount(6, 12, 13), 6); // 6-deck shoe for 12 players
+  assert.equal(resolveDeckCount(5, 12, 13), 5); // 265 >= 158: host pick respected exactly
+  assert.equal(resolveDeckCount(3, 12, 13), 3); // strict floor for 12 players
+  assert.equal(resolveDeckCount(clampDeckCount(99), 2, 13), 6); // clamps into 1..6
 
   assert.throws(() => resolveDeckCount(1, 8, 13), /cannot deal/); // 53 < 106
   assert.throws(() => resolveDeckCount(2, 9, 13), /cannot deal/); // 106 < 119
   assert.throws(() => resolveDeckCount(2, 10, 13), /cannot deal/); // 106 < 132
   assert.throws(() => resolveDeckCount(1, 8, 7), /cannot deal/); // 53 < 58
+  assert.throws(() => resolveDeckCount(2, 11, 13), /cannot deal/); // 106 < 145
+  assert.throws(() => resolveDeckCount(2, 12, 13), /cannot deal/); // 106 < 158
 });
 
 test("resolveDeckCount: omitted pick falls back to capacity auto ladder", () => {
@@ -102,15 +118,18 @@ test("resolveDeckCount: omitted pick falls back to capacity auto ladder", () => 
   assert.equal(resolveDeckCount(undefined, 6, 13), 3); // 6P -> 3
   assert.equal(resolveDeckCount(undefined, 8, 13), 4); // 8P -> 4
   assert.equal(resolveDeckCount(undefined, 10, 13), 5); // 10P -> 5
+  assert.equal(resolveDeckCount(undefined, 11, 13), 6); // 11P -> 6
+  assert.equal(resolveDeckCount(undefined, 12, 13), 6); // 12P -> 6
   assert.equal(resolveDeckCount(undefined, 4, 7), 2); // LC 4P auto ladder is 2
 });
 
 test("socketUpdateRoomSettingsSchema: deckCount must be int 1..5, alone or combined", () => {
   assert.equal(socketUpdateRoomSettingsSchema.safeParse({ deckCount: 1 }).success, true);
   assert.equal(socketUpdateRoomSettingsSchema.safeParse({ deckCount: 5 }).success, true);
+  assert.equal(socketUpdateRoomSettingsSchema.safeParse({ deckCount: 6 }).success, true);
   assert.equal(socketUpdateRoomSettingsSchema.safeParse({ deckCount: 3, gameMode: "LEAST_COUNT" }).success, true);
   assert.equal(socketUpdateRoomSettingsSchema.safeParse({ deckCount: 0 }).success, false);
-  assert.equal(socketUpdateRoomSettingsSchema.safeParse({ deckCount: 6 }).success, false);
+  assert.equal(socketUpdateRoomSettingsSchema.safeParse({ deckCount: 7 }).success, false);
   assert.equal(socketUpdateRoomSettingsSchema.safeParse({ deckCount: 2.5 }).success, false);
   assert.equal(socketUpdateRoomSettingsSchema.safeParse({}).success, false);
   assert.equal(socketUpdateRoomSettingsSchema.safeParse({ targetPoints: 201, deckCount: 4 }).success, true);

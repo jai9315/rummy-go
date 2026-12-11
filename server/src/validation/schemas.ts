@@ -125,10 +125,10 @@ export const createRoomSchema = z.object({
     .optional(),
   gameMode: gameModeSchema.optional(),
   targetPoints: optionalFiniteInt(20, 500, "targetPoints"),
-  maxPlayers: optionalFiniteInt(2, 10, "maxPlayers"),
+  maxPlayers: optionalFiniteInt(2, 12, "maxPlayers"),
   roundCount: optionalFiniteInt(1, 20, "roundCount"),
   entryPoints: optionalFiniteInt(40, 500, "entryPoints"),
-  deckCount: optionalFiniteInt(1, 5, "deckCount"),
+  deckCount: optionalFiniteInt(1, 6, "deckCount"),
   turnTimerSeconds: optionalFiniteInt(15, 120, "turnTimerSeconds"),
   turnTimeLimitSeconds: optionalFiniteInt(15, 120, "turnTimeLimitSeconds"),
   password: z
@@ -195,7 +195,7 @@ export const socketUpdateRoomSettingsSchema = z
       .number({ message: "deckCount must be a number" })
       .int("deckCount must be a whole number")
       .min(1, "deckCount must be at least 1")
-      .max(5, "deckCount must be at most 5")
+      .max(6, "deckCount must be at most 6")
       .optional(),
   })
   .refine(

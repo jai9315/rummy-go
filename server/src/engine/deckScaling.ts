@@ -3,7 +3,7 @@
  *
  * Capacity ladder (auto default):
  *   2P -> 1 deck (53),  3-4P -> 2 decks (106),  5-6P -> 3 decks (159),
- *   7-8P -> 4 decks (212),  9-10P -> 5 decks (265)
+ *   7-8P -> 4 decks (212),  9-10P -> 5 decks (265),  11-12P -> 6 decks (318)
  *
  * Hosts can pin ANY exact deck count from 1 to 5. A pinned count is always
  * respected as long as it is mathematically possible to deal the opening
@@ -12,11 +12,13 @@
  * buffer or padding is added on top of the requirement.
  *   - 13-card modes (POOL_RUMMY, CLOSED_JOKER): cardsPerPlayer = 13
  *   - LEAST_COUNT: cardsPerPlayer = 7
+ *   Examples: 11P 13-card -> ceil(145/53) = 3, 12P 13-card -> ceil(158/53) = 3,
+ *   12P Least Count -> ceil(86/53) = 2. A host may still pin up to 6 decks.
  */
 
 export const MIN_DECK_COUNT = 1;
-export const MAX_DECK_COUNT = 5;
-export const MAX_TABLE_PLAYERS = 10;
+export const MAX_DECK_COUNT = 6;
+export const MAX_TABLE_PLAYERS = 12;
 export const CARDS_PER_STANDARD_DECK = 53;
 /** Cards dealt face-up at the table beyond every seat's hand (joker cut + open card). */
 export const TABLE_CARDS = 2;
@@ -33,7 +35,8 @@ export function autoDeckCount(playerCount: number): number {
   if (n <= 4) return 2;
   if (n <= 6) return 3;
   if (n <= 8) return 4;
-  return 5;
+  if (n <= 10) return 5;
+  return 6;
 }
 
 /** Strict minimum decks required to deal the opening round (seats*hand + 2 table cards). */

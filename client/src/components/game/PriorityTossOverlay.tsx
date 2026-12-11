@@ -173,11 +173,11 @@ export const PriorityTossOverlay: React.FC = () => {
       </AnimatePresence>
 
       {/* Players lineup (FCFS order); animates into priority order in Phase 3.
-          7+ players: responsive 2-row grid, up to 5 seats per row. */}
+          7+ players: responsive rows of up to 6 seats (desktop), 4 on mobile. */}
       <div
         className={
           visibleOrder.length > 6
-            ? "grid grid-cols-5 gap-x-2 gap-y-2 sm:gap-x-4 sm:gap-y-3 items-end justify-items-center max-w-full pb-1 px-1"
+            ? "grid grid-cols-4 sm:grid-cols-6 gap-x-2 gap-y-2 sm:gap-x-4 sm:gap-y-3 items-end justify-items-center max-w-full pb-1 px-1"
             : "flex items-end justify-center gap-2 sm:gap-4 mobile-landscape:gap-1.5 max-w-full pb-1 px-1"
         }
       >

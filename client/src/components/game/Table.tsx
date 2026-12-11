@@ -867,16 +867,16 @@ const TableStage: React.FC<TableStageProps> = ({
         </div>
       )}
 
-      {/* BAND 2: 3-COLUMN x 2-ROW CSS GRID ARENA (#arena) + DYNAMIC 2P–6P VIDEO RING + OVAL FELT TABLE */}
+      {/* BAND 2: FULL-BLEED ADAPTIVE CSS GRID ARENA (#arena) + DYNAMIC 2P–12P VIDEO RING + OVAL FELT TABLE */}
       <main id="arena" className="relative">
-        {/* TOP OPPONENT ROW (2P: 1 tile; 3P: 2; 4P: 3; 5P: 2; 6P: 3; 7P: 2; 8P: 3; 9P: 4; 10P: 5) */}
+        {/* TOP OPPONENT ROW (2P: 1 tile; 3P: 2; 4P: 3; 5P: 2; 6P: 3; 7P: 2; 8P: 3; 9P: 4; 10P: 3; 11P: 4; 12P: 5) */}
         {ringOpponents.top.length > 0 && (
           <div id="topRow">
             {ringOpponents.top.map((opp) => renderOpponentTile(opp, "top"))}
           </div>
         )}
 
-        {/* LEFT FLANK SLOT (2 / 1: 1 tile for 5P-6P, stacked 2 tiles for 7P-10P) */}
+        {/* LEFT FLANK SLOT (column-reverse: left[0] renders at the bottom, above the local player) */}
         {ringOpponents.left.length > 0 && (
           <div id="leftSlot">
             {ringOpponents.left.map((opp) => renderOpponentTile(opp, "left"))}
@@ -885,7 +885,7 @@ const TableStage: React.FC<TableStageProps> = ({
 
         {/* CENTER FELT TABLE WRAPPER (2 / 2: 3-layer .t-outer -> .t-rail -> .t-felt frame) */}
         <div id="tableWrap">
-          <div className="t-outer rummy-table-outer w-full max-w-[940px] h-full max-h-[420px] mobile-landscape:max-h-full rounded-[72px] sm:rounded-[140px] mobile-landscape:rounded-[52px] p-1.5 sm:p-2.5 mobile-landscape:p-1 flex items-center justify-center">
+          <div className="t-outer rummy-table-outer w-full h-full min-h-[132px] mobile-landscape:min-h-[96px] rounded-[72px] sm:rounded-[140px] mobile-landscape:rounded-[52px] p-1.5 sm:p-2.5 mobile-landscape:p-1 flex items-center justify-center">
             <div className="t-rail rummy-table-rail w-full h-full rounded-[64px] sm:rounded-[130px] mobile-landscape:rounded-[46px] p-1.5 sm:p-2 mobile-landscape:p-1 flex items-center justify-center">
               <div className="t-felt rummy-felt w-full h-full rounded-[58px] sm:rounded-[120px] mobile-landscape:rounded-[40px] flex flex-col items-center justify-center overflow-hidden px-3 sm:px-8 py-1.5 sm:py-2 mobile-landscape:py-1 relative">
                 {/* Gold Inner Decorative Ring */}
@@ -1047,7 +1047,7 @@ const TableStage: React.FC<TableStageProps> = ({
           </div>
         </div>
 
-        {/* RIGHT FLANK SLOT (2 / 3: 1 tile for 5P-6P, stacked 2 tiles for 7P-10P) */}
+        {/* RIGHT FLANK SLOT (column; clockwise top → bottom) */}
         {ringOpponents.right.length > 0 && (
           <div id="rightSlot">
             {ringOpponents.right.map((opp) => renderOpponentTile(opp, "right"))}
@@ -1932,7 +1932,7 @@ export const Table: React.FC<TableProps> = ({
 
   const isVideoLive = videoStatus === "live" || videoStatus === "audio-only";
   const activePlayerCount = Math.min(
-    10,
+    12,
     Math.max(2, gameState?.players.length ?? 2)
   );
 

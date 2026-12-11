@@ -82,7 +82,7 @@ export interface GameOptions {
   turnTimeLimitSeconds?: number;
   showTimeLimitSeconds?: number;
   tossDurationMs?: number;
-  /** Host-configured deck count (1 | 2 | 3). Falls back to the 2P->1 / 3-4P->2 / 5-6P->3 heuristic. */
+  /** Host-configured deck count (1..6). Falls back to the 2P->1 / 3-4P->2 / 5-6P->3 / 7-8P->4 / 9-10P->5 / 11-12P->6 heuristic. */
   deckCount?: number;
   entryPoints?: number;
   roundCount?: number;
@@ -175,7 +175,7 @@ export class Game {
     this.tossDurationMs =
       options.tossDurationMs !== undefined ? Math.max(0, options.tossDurationMs) : 3500;
     if (options.deckCount !== undefined) {
-      this.configuredDeckCount = Math.max(1, Math.min(5, Math.floor(options.deckCount)));
+      this.configuredDeckCount = Math.max(1, Math.min(6, Math.floor(options.deckCount)));
     }
     this.turnTimeRemaining = this.turnTimeLimit;
     this.onStateUpdate = options.onStateUpdate;
@@ -282,7 +282,7 @@ export class Game {
    * 3. Ranks players by Rank (A high -> 2 low) and Suit tie-breaker (♠ > ♥ > ♦ > ♣) so order is strictly deterministic.
    * 4. Reorders players (seatNumber 1..N and turnOrder) from highest priority to lowest.
    * 5. Emits PRIORITY_TOSS_RESULT ({ fcfsOrder, tossDraws, priorityOrder }) and GAME_STATE_UPDATE with status="TOSS".
-   * 6. After tossDurationMs (~3.5s), reshuffles a fresh capacity-scaled shoe (1-5 decks) and starts Round 1.
+   * 6. After tossDurationMs (~3.5s), reshuffles a fresh capacity-scaled shoe (1-6 decks) and starts Round 1.
    */
   public startToss(): void {
     if (this.players.size < 2) {
@@ -466,7 +466,7 @@ export class Game {
 
     // Host-configured deck count when set (respected exactly when the deal is
     // feasible; resolveDeckCount throws otherwise); else capacity auto default:
-    // 2P->1 / 3-4P->2 / 5-6P->3 / 7-8P->4 / 9-10P->5
+    // 2P->1 / 3-4P->2 / 5-6P->3 / 7-8P->4 / 9-10P->5 / 11-12P->6
     const deckCount = resolveDeckCount(
       this.configuredDeckCount ?? undefined,
       activePlayers.length,

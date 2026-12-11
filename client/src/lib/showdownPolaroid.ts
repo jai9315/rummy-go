@@ -274,15 +274,31 @@ function computeCellLayout(
     return cells;
   }
 
-  // 7-10 players: 5-column x 2-row grid (matches the on-felt top/flank layout)
-  const colW = (wellW - gap * 4) / 5;
+  if (count <= 10) {
+    // 7-10 players: 5-column x 2-row grid (matches the on-felt top/flank layout)
+    const colW = (wellW - gap * 4) / 5;
+    const rowH = (wellH - gap) / 2;
+    const cells: CellRect[] = [];
+    for (let i = 0; i < count; i++) {
+      const col = i % 5;
+      const row = Math.floor(i / 5);
+      const inRow = Math.min(5, count - row * 5);
+      // Center a partial second row
+      const rowWidth = inRow * colW + (inRow - 1) * gap;
+      const rowStartX = wellX + (wellW - rowWidth) / 2;
+      cells.push({ x: rowStartX + col * (colW + gap), y: wellY + row * (rowH + gap), w: colW, h: rowH });
+    }
+    return cells;
+  }
+
+  // 11-12 players: 6-column x 2-row grid
+  const colW = (wellW - gap * 5) / 6;
   const rowH = (wellH - gap) / 2;
   const cells: CellRect[] = [];
   for (let i = 0; i < count; i++) {
-    const col = i % 5;
-    const row = Math.floor(i / 5);
-    const inRow = Math.min(5, count - row * 5);
-    // Center a partial second row
+    const col = i % 6;
+    const row = Math.floor(i / 6);
+    const inRow = Math.min(6, count - row * 6);
     const rowWidth = inRow * colW + (inRow - 1) * gap;
     const rowStartX = wellX + (wellW - rowWidth) / 2;
     cells.push({ x: rowStartX + col * (colW + gap), y: wellY + row * (rowH + gap), w: colW, h: rowH });
@@ -495,7 +511,7 @@ export function captureShowdownPolaroid({
     const videoMap = videoElementsByPlayerId ?? collectDomVideoElements();
 
     // Order players so Round Winner / Champion appears first, followed by remaining players
-    const players = [...gameState.players].slice(0, 10).sort((a, b) => {
+    const players = [...gameState.players].slice(0, 12).sort((a, b) => {
       if (a.id === gameState.winnerId) return -1;
       if (b.id === gameState.winnerId) return 1;
       return a.seatNumber - b.seatNumber;

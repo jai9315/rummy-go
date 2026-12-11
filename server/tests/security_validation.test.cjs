@@ -136,7 +136,7 @@ test("1. Helmet security headers, Zod REST validation, global error handler, and
         roomName: "A".repeat(80),
         gameMode: "BOGUS_MODE",
         targetPoints: 5,
-        maxPlayers: 12,
+        maxPlayers: 13, // 12 is legal now; 13 must be rejected
         turnTimerSeconds: 3,
       },
       token
