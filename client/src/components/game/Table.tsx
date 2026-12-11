@@ -273,6 +273,8 @@ interface TableStageProps {
   submittedIds: Set<string>;
   /** Compact pill rendered inside the felt (never over the top opponent tiles) when the local player is eliminated/sitting out. */
   spectatorNotice?: string | null;
+  /** On-felt Live Move Feed entries (top-left of the felt). Capped at 3, auto-expire. */
+  moveFeedToasts?: Array<{ id: number; text: string; exiting?: boolean }>;
   onDrawWithSound: (source: "CLOSED" | "DISCARD") => void;
   onDiscardWithSound: (cardId: string) => void;
   onDiscardCardsWithSound?: (cardIds: string[]) => void;
@@ -392,6 +394,7 @@ const TableStage: React.FC<TableStageProps> = ({
   activeShowOpponents,
   submittedIds,
   spectatorNotice,
+  moveFeedToasts,
   onDrawWithSound,
   onDiscardWithSound,
   onDiscardCardsWithSound,
@@ -971,6 +974,26 @@ const TableStage: React.FC<TableStageProps> = ({
                 {/* Gold Inner Decorative Ring */}
                 <div className="rummy-felt-inner-ring" />
 
+                {/* Live Move Feed: top-left of the felt, max 3 entries, auto-expire (never over opponent tiles) */}
+                {moveFeedToasts && moveFeedToasts.length > 0 && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="pointer-events-none absolute top-1.5 left-2 sm:top-2 sm:left-3 mobile-landscape:top-1 mobile-landscape:left-2 z-30 max-w-[min(44%,250px)] flex flex-col items-start gap-1"
+                  >
+                    {moveFeedToasts.map((toast) => (
+                      <div
+                        key={toast.id}
+                        className={`table-log-item ${
+                          toast.exiting ? "table-log-item-exiting" : ""
+                        }`}
+                      >
+                        {toast.text}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 {/* Eliminated / Sitting-Out compact pill — inside the felt so it never overlaps the top opponent tiles */}
                 {spectatorNotice && (
                   <div
@@ -1477,7 +1500,7 @@ export const Table: React.FC<TableProps> = ({
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [turnFlashActive, setTurnFlashActive] = useState(false);
   const [moveFeedToasts, setMoveFeedToasts] = useState<
-    Array<{ id: number; text: string }>
+    Array<{ id: number; text: string; exiting?: boolean }>
   >([]);
 
   const {
@@ -1835,9 +1858,18 @@ export const Table: React.FC<TableProps> = ({
     moveFeedTimersRef.current.set(
       id,
       setTimeout(() => {
-        moveFeedTimersRef.current.delete(id);
-        setMoveFeedToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 2500)
+        // Fade-out phase: keep the entry for 0.3s with .table-log-item-exiting, then unmount
+        setMoveFeedToasts((prev) =>
+          prev.map((t) => (t.id === id ? { ...t, exiting: true } : t))
+        );
+        moveFeedTimersRef.current.set(
+          id,
+          setTimeout(() => {
+            moveFeedTimersRef.current.delete(id);
+            setMoveFeedToasts((prev) => prev.filter((t) => t.id !== id));
+          }, 300)
+        );
+      }, 3200)
     );
   }, [gameState?.lastAction]);
 
@@ -2059,6 +2091,7 @@ export const Table: React.FC<TableProps> = ({
       activeShowOpponents={activeShowOpponents}
       submittedIds={submittedIds}
       spectatorNotice={spectatorNotice}
+      moveFeedToasts={moveFeedToasts}
       onDrawWithSound={handleDrawWithSound}
       onDiscardWithSound={handleDiscardWithSound}
       onDiscardCardsWithSound={handleDiscardCardsWithSound}
@@ -2096,27 +2129,6 @@ export const Table: React.FC<TableProps> = ({
           aria-hidden="true"
           className="turn-edge-flash pointer-events-none fixed inset-0 z-40"
         />
-      )}
-
-      {/* Live Move Feed: quiet corner stack, top-left just under the header (never over video) */}
-      {moveFeedToasts.length > 0 && !error && (
-        <div
-          aria-live="polite"
-          className={`pointer-events-none fixed left-2 sm:left-3 ${
-            isMobileGameplay
-              ? "top-2"
-              : "top-[52px] sm:top-[60px] mobile-landscape:top-2"
-          } z-40 flex flex-col items-start gap-1 max-w-[min(72vw,320px)]`}
-        >
-          {moveFeedToasts.map((toast) => (
-            <div
-              key={toast.id}
-              className="move-feed-toast hud-pill px-2.5 py-1 rounded-full border border-brass-bright/45 text-[10px] sm:text-[11px] font-semibold text-brass-bright shadow-lg whitespace-nowrap max-w-full truncate"
-            >
-              {toast.text}
-            </div>
-          ))}
-        </div>
       )}
 
       {/* Eliminated / Mid-Round Reconnected Spectator pill is rendered inside the felt via TableStage's spectatorNotice prop */}
